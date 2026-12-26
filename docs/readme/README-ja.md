@@ -16,22 +16,29 @@
 
 Windows 版 Baldur's Gate 3 用のローカルセーブエディターです。セーブデータを開いて中身を表示し、変更を新しいセーブデータとして書き出します。
 
-> [!WARNING]
-> **ゲーム内での確認は一部のみです。** 名前と外見を変更したセーブデータ 1 件は、Baldur's Gate 3 で読み込まれ、再度保存されました。アイテムの追加、アイテムの削除、キャラクターの移動は、まだゲーム内で確認できていません。編集したファイルはすべて、残す前に読み直して検査します。元のセーブデータを必ず残し、名誉モード の前に通常のセーブデータで試してください。
+> [!NOTE]
+> **ゲーム内で確認済みです。** 名前と外見の変更、アイテムの追加、アイテムの削除、キャラクターの移動を行ったセーブデータは、Baldur's Gate 3 で読み込めます。編集したファイルはすべて、残す前に読み直して検査します。MOD やゲームの更新によって予期しない問題が起きることもあるため、元のセーブデータを必ず残し、名誉モードの前に通常のセーブデータで試してください。
 
 ## 必要なもの
 
 - Windows
-- [Node.js](https://nodejs.org) 22.15 以降
 - Steam でインストールした Baldur's Gate 3
 
 ほかにインストールするものはありません。アプリは Edge または Chrome の専用ウィンドウで開き、どちらもない場合は普段お使いのブラウザーのタブで開きます。名前、アイコン、フォントはお手元のゲームから読み込むため、ゲームのファイルはここに含まれていません。
 
 ## 始め方
 
-1. プロジェクトをダウンロードし（Code、Download ZIP の順）、展開します。
+1. [BG3-Save-Editor.zip](https://github.com/noahtmm/bg3-save-editor/releases/latest/download/BG3-Save-Editor.zip) をダウンロードして展開します。Node.js は同梱されています。
 2. Baldur's Gate 3 を終了します。
 3. `start.cmd` をダブルクリックします。
+
+PowerShell のコマンド 1 つでインストールすることもできます。デスクトップとスタートメニューにショートカットが作成され、もう一度実行すると更新されます。
+
+```powershell
+irm https://raw.githubusercontent.com/noahtmm/bg3-save-editor/main/install.ps1 | iex
+```
+
+[ソースコードをダウンロード](https://github.com/noahtmm/bg3-save-editor/archive/refs/heads/main.zip)して `start.cmd` を開くこともできます。その場合は [Node.js](https://nodejs.org) 22.15 以降が必要です。
 
 初回はゲームのファイルから名前を読み込むため、起動に数秒余分にかかります。
 

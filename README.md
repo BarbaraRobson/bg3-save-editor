@@ -23,16 +23,35 @@ drawn with the art from your own copy of the game.
 
 </div>
 
-> [!WARNING]
-> **Partly proven in the game.** One save with a changed name and looks has been loaded and saved again by Baldur's Gate 3. Added items, removed items and moved characters have not been confirmed in the game yet. Every edited file is read back and checked before it is kept. Keep your original saves, and try a normal save before an Honour Mode one.
+> [!NOTE]
+> **Tested in the game.** Saves with a changed name and looks, added items, removed items and moved characters load in Baldur's Gate 3. Every edited file is also read back and checked before it is kept. Mods and game updates can still cause surprises, so keep your original saves, and try a normal save before an Honour Mode one.
 
 ## Get started
 
-You need Windows, [Node.js](https://nodejs.org) 22.15 or later, and Baldur's Gate 3 installed through Steam.
+You need Windows and Baldur's Gate 3 installed through Steam. Choose one of these ways to get the app, and quit the game before you save.
 
-1. [Download the project](https://github.com/noahtmm/bg3-save-editor/archive/refs/heads/main.zip) and unpack it.
-2. Quit Baldur's Gate 3.
-3. Double-click `start.cmd`.
+### Download and run
+
+1. Download [BG3-Save-Editor.zip](https://github.com/noahtmm/bg3-save-editor/releases/latest/download/BG3-Save-Editor.zip) and unpack it.
+2. Double-click `start.cmd`.
+
+Node.js is included, so there is nothing else to install.
+
+### Install with one command
+
+Paste this into PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/noahtmm/bg3-save-editor/main/install.ps1 | iex
+```
+
+It installs the same download for your user, without administrator rights, and adds shortcuts to the desktop and the Start menu. You can [read the script](install.ps1) first. Run the command again to update. To remove the app, delete the shortcuts and the folder `%LOCALAPPDATA%\Programs\BG3 Save Editor`.
+
+### Run the source code
+
+Install [Node.js](https://nodejs.org) 22.15 or later, [download the code](https://github.com/noahtmm/bg3-save-editor/archive/refs/heads/main.zip) or clone it, and double-click `start.cmd`.
+
+### The first start
 
 The app opens in its own window in Edge or Chrome, or as a tab in your usual browser if you have neither. The first start takes a few seconds longer, because the app reads the names from the game files.
 

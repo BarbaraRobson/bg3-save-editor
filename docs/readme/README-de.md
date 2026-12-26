@@ -16,22 +16,29 @@ Weitere Bilder im [englischen README](../../README.md#a-look-inside).
 
 Ein lokaler Spielstand-Editor für Baldur's Gate 3 unter Windows. Er öffnet deine Spielstände, zeigt ihren Inhalt und schreibt deine Änderungen in einen neuen Spielstand.
 
-> [!WARNING]
-> **Teilweise im Spiel bestätigt.** Baldur's Gate 3 hat einen Spielstand mit geändertem Namen und Aussehen geladen und wieder gespeichert. Hinzugefügte Gegenstände, entfernte Gegenstände und versetzte Charaktere sind im Spiel noch nicht bestätigt. Jede bearbeitete Datei wird erneut gelesen und geprüft, bevor sie behalten wird. Behalte deine ursprünglichen Spielstände und probiere zuerst einen normalen Spielstand aus, bevor du einen im Ehrenmodus bearbeitest.
+> [!NOTE]
+> **Im Spiel getestet.** Baldur's Gate 3 lädt Spielstände mit geändertem Namen und Aussehen, hinzugefügten Gegenständen, entfernten Gegenständen und versetzten Charakteren. Außerdem wird jede bearbeitete Datei erneut gelesen und geprüft, bevor sie behalten wird. Mods und Spiel-Updates können trotzdem für Überraschungen sorgen. Behalte deine ursprünglichen Spielstände und probiere zuerst einen normalen Spielstand aus, bevor du einen im Ehrenmodus bearbeitest.
 
 ## Was du brauchst
 
 - Windows
-- [Node.js](https://nodejs.org) 22.15 oder neuer
 - Baldur's Gate 3, über Steam installiert
 
 Mehr muss nicht installiert werden. Die App öffnet sich in einem eigenen Fenster in Edge oder Chrome, oder als Tab in deinem üblichen Browser, falls du keinen von beiden hast. Namen, Symbole und Schriften liest sie aus deiner eigenen Kopie des Spiels, deshalb sind hier keine Spieldateien enthalten.
 
 ## Start
 
-1. Lade das Projekt herunter (Code, dann Download ZIP) und entpacke es.
+1. Lade [BG3-Save-Editor.zip](https://github.com/noahtmm/bg3-save-editor/releases/latest/download/BG3-Save-Editor.zip) herunter und entpacke die Datei. Node.js ist enthalten.
 2. Beende Baldur's Gate 3.
 3. Doppelklicke auf `start.cmd`.
+
+Oder installiere die App mit einem Befehl in PowerShell. Er legt Verknüpfungen auf dem Desktop und im Startmenü an. Führe ihn erneut aus, um die App zu aktualisieren:
+
+```powershell
+irm https://raw.githubusercontent.com/noahtmm/bg3-save-editor/main/install.ps1 | iex
+```
+
+Du kannst auch den [Quellcode herunterladen](https://github.com/noahtmm/bg3-save-editor/archive/refs/heads/main.zip) und `start.cmd` öffnen. Dann brauchst du [Node.js](https://nodejs.org) 22.15 oder neuer.
 
 Der erste Start dauert ein paar Sekunden länger, weil die App die Namen aus den Spieldateien liest.
 

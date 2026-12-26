@@ -474,7 +474,6 @@
 "Export": "書き出す",
 "Writing and checking...": "書き込みと確認中...",
 "Exported and checked: {0}": "書き出して確認しました: {0}",
-"Added items, removed items and moved characters have not been proven in the game yet.": "アイテムの追加、アイテムの削除、キャラクターの移動は、まだゲーム内で確認できていません。",
 "Replace the Honour Mode save?": "名誉モードのセーブデータを置き換えますか？",
 "{0} change will be written to your only Honour Mode save. A backup is made first, and you can restore it under Load Game, Backups.": "唯一の名誉モードのセーブデータに変更 {0} 件を書き込みます。先にバックアップを作成し、「ロード」の「バックアップ」から復元できます。",
 "{0} changes will be written to your only Honour Mode save. A backup is made first, and you can restore it under Load Game, Backups.": "唯一の名誉モードのセーブデータに変更 {0} 件を書き込みます。先にバックアップを作成し、「ロード」の「バックアップ」から復元できます。",

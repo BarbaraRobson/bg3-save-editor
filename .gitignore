@@ -4,3 +4,4 @@
 *.webp
 catalog.json
 node_modules/
+dist/

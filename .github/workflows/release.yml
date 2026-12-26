@@ -1,0 +1,21 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: The tag has to match the version in package.json
+        run: if ("v$(node -p "require('./package.json').version")" -ne $env:GITHUB_REF_NAME) { throw 'Change the version in package.json first' }
+      - run: npm test
+      - run: ./tools/package.ps1
+      - run: gh release create $env:GITHUB_REF_NAME dist/BG3-Save-Editor.zip --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

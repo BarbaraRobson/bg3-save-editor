@@ -16,22 +16,29 @@
 
 適用於 Windows 版 Baldur's Gate 3 的本機存檔編輯器。它可以開啟存檔、顯示其中的內容，並將變更寫入新的存檔。
 
-> [!WARNING]
-> **僅部分功能在遊戲中獲得驗證。** 一個修改了名字和外觀的存檔已由 Baldur's Gate 3 讀取並重新儲存。新增物品、移除物品和移動角色尚未在遊戲中獲得確認。每個編輯過的檔案在保留之前都會重新讀取並檢查。請保留原始存檔，並先用一般存檔嘗試，再用於 榮譽模式 存檔。
+> [!NOTE]
+> **已在遊戲中測試。** 修改了名字和外觀、新增或移除了物品、移動了角色的存檔都能在 Baldur's Gate 3 中讀取。每個編輯過的檔案在保留之前還會重新讀取並檢查。模組和遊戲更新仍可能帶來意外，因此請保留原始存檔，並先用普通存檔嘗試，再用於榮譽模式。
 
 ## 需要準備
 
 - Windows
-- [Node.js](https://nodejs.org) 22.15 或更新版本
 - 透過 Steam 安裝的 Baldur's Gate 3
 
 不需要安裝其他項目。應用程式會在 Edge 或 Chrome 的獨立視窗中開啟；如果兩者都沒有，則在慣用瀏覽器的分頁中開啟。名稱、圖示和字型都從你自己的遊戲中讀取，因此這裡不包含任何遊戲檔案。
 
 ## 開始使用
 
-1. 下載專案（點選 Code，再點選 Download ZIP）並解壓縮。
+1. 下載 [BG3-Save-Editor.zip](https://github.com/noahtmm/bg3-save-editor/releases/latest/download/BG3-Save-Editor.zip) 並解壓縮。其中已包含 Node.js。
 2. 結束 Baldur's Gate 3。
 3. 按兩下 `start.cmd`。
+
+也可以在 PowerShell 中用一個命令安裝。它會在桌面和「開始」功能表中建立捷徑，再次執行即可更新：
+
+```powershell
+irm https://raw.githubusercontent.com/noahtmm/bg3-save-editor/main/install.ps1 | iex
+```
+
+還可以[下載原始碼](https://github.com/noahtmm/bg3-save-editor/archive/refs/heads/main.zip)並開啟 `start.cmd`。這種方式需要 [Node.js](https://nodejs.org) 22.15 或更新版本。
 
 首次啟動會多花幾秒鐘，因為應用程式需要從遊戲檔案中讀取名稱。
 

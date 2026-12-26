@@ -16,22 +16,29 @@
 
 Windows용 Baldur's Gate 3 로컬 세이브 편집기입니다. 세이브를 열어 내용을 보여 주고, 변경 사항을 새 세이브로 저장합니다.
 
-> [!WARNING]
-> **게임에서 일부만 확인되었습니다.** 이름과 외형을 바꾼 세이브 하나를 Baldur's Gate 3에서 불러와 다시 저장한 것이 확인되었습니다. 아이템 추가, 아이템 제거, 캐릭터 이동은 아직 게임에서 확인되지 않았습니다. 편집한 모든 파일은 보관하기 전에 다시 읽어 검사합니다. 원본 세이브를 보관하고, 명예 모드 세이브보다 일반 세이브에서 먼저 시험해 보세요.
+> [!NOTE]
+> **게임에서 확인되었습니다.** 이름과 외형 변경, 아이템 추가, 아이템 제거, 캐릭터 이동을 한 세이브는 Baldur's Gate 3에서 불러와집니다. 편집한 모든 파일은 보관하기 전에 다시 읽어 검사합니다. 모드나 게임 업데이트로 예상치 못한 문제가 생길 수 있으니 원본 세이브를 보관하고, 명예 모드보다 일반 세이브로 먼저 시험해 보세요.
 
 ## 필요한 것
 
 - Windows
-- [Node.js](https://nodejs.org) 22.15 이상
 - Steam으로 설치한 Baldur's Gate 3
 
 그 밖에 설치할 것은 없습니다. 앱은 Edge나 Chrome의 별도 창으로 열리며, 둘 다 없으면 평소 쓰는 브라우저의 탭으로 열립니다. 이름, 아이콘, 글꼴은 사용자가 가진 게임에서 읽어 오므로 여기에는 게임 파일이 들어 있지 않습니다.
 
 ## 시작하기
 
-1. 프로젝트를 내려받아(Code, Download ZIP 순) 압축을 풉니다.
+1. [BG3-Save-Editor.zip](https://github.com/noahtmm/bg3-save-editor/releases/latest/download/BG3-Save-Editor.zip)을 내려받아 압축을 풉니다. Node.js가 포함되어 있습니다.
 2. Baldur's Gate 3를 종료합니다.
 3. `start.cmd`를 두 번 클릭합니다.
+
+PowerShell 명령 하나로 설치할 수도 있습니다. 바탕 화면과 시작 메뉴에 바로 가기를 만들며, 다시 실행하면 업데이트됩니다.
+
+```powershell
+irm https://raw.githubusercontent.com/noahtmm/bg3-save-editor/main/install.ps1 | iex
+```
+
+[소스 코드를 내려받아](https://github.com/noahtmm/bg3-save-editor/archive/refs/heads/main.zip) `start.cmd`를 열 수도 있습니다. 이 경우 [Node.js](https://nodejs.org) 22.15 이상이 필요합니다.
 
 처음 시작할 때는 게임 파일에서 이름을 읽기 때문에 몇 초 더 걸립니다.
 

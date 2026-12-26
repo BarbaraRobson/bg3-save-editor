@@ -16,22 +16,29 @@ Altre immagini nel [README inglese](../../README.md#a-look-inside).
 
 Un editor locale di salvataggi per Baldur's Gate 3 su Windows. Apre i tuoi salvataggi, mostra cosa contengono e scrive le modifiche in un nuovo salvataggio.
 
-> [!WARNING]
-> **Verificato in parte nel gioco.** Baldur's Gate 3 ha caricato e salvato di nuovo una partita con nome e aspetto modificati. Gli oggetti aggiunti, gli oggetti rimossi e i personaggi spostati non sono ancora stati confermati nel gioco. Ogni file modificato viene riletto e controllato prima di essere conservato. Conserva i salvataggi originali e prova un salvataggio normale prima di uno in Modalità Onore.
+> [!NOTE]
+> **Testato nel gioco.** Baldur's Gate 3 carica i salvataggi con nome e aspetto modificati, oggetti aggiunti, oggetti rimossi e personaggi spostati. Inoltre ogni file modificato viene riletto e controllato prima di essere conservato. Mod e aggiornamenti del gioco possono comunque riservare sorprese: conserva i salvataggi originali e prova con un salvataggio normale prima di uno in Modalità Onore.
 
 ## Cosa ti serve
 
 - Windows
-- [Node.js](https://nodejs.org) 22.15 o successivo
 - Baldur's Gate 3 installato tramite Steam
 
 Non c'è altro da installare. L'app si apre in una finestra propria in Edge o Chrome, oppure in una scheda del tuo browser abituale se non hai nessuno dei due. Legge nomi, icone e caratteri dalla tua copia del gioco, quindi qui non è incluso alcun file del gioco.
 
 ## Avvio
 
-1. Scarica il progetto (Code, poi Download ZIP) ed estrailo.
+1. Scarica [BG3-Save-Editor.zip](https://github.com/noahtmm/bg3-save-editor/releases/latest/download/BG3-Save-Editor.zip) ed estrailo. Node.js è incluso.
 2. Chiudi Baldur's Gate 3.
 3. Fai doppio clic su `start.cmd`.
+
+Oppure installa l'app con un comando in PowerShell. Crea collegamenti sul desktop e nel menu Start; eseguilo di nuovo per aggiornare:
+
+```powershell
+irm https://raw.githubusercontent.com/noahtmm/bg3-save-editor/main/install.ps1 | iex
+```
+
+Puoi anche [scaricare il codice sorgente](https://github.com/noahtmm/bg3-save-editor/archive/refs/heads/main.zip) e aprire `start.cmd`. In questo caso ti serve [Node.js](https://nodejs.org) 22.15 o successivo.
 
 Il primo avvio richiede qualche secondo in più, perché l'app legge i nomi dai file del gioco.
 

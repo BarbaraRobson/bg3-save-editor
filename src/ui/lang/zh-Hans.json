@@ -474,7 +474,6 @@
 "Export": "导出",
 "Writing and checking...": "正在写入并检查...",
 "Exported and checked: {0}": "已导出并检查：{0}",
-"Added items, removed items and moved characters have not been proven in the game yet.": "添加物品、移除物品和移动角色尚未在游戏中得到验证。",
 "Replace the Honour Mode save?": "替换荣誉模式存档？",
 "{0} change will be written to your only Honour Mode save. A backup is made first, and you can restore it under Load Game, Backups.": "{0} 项更改将写入你唯一的荣誉模式存档。会先创建备份，可在“加载游戏”的“备份”中恢复。",
 "{0} changes will be written to your only Honour Mode save. A backup is made first, and you can restore it under Load Game, Backups.": "{0} 项更改将写入你唯一的荣誉模式存档。会先创建备份，可在“加载游戏”的“备份”中恢复。",

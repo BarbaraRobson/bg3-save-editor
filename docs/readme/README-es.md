@@ -16,22 +16,29 @@ Más capturas en el [README en inglés](../../README.md#a-look-inside).
 
 Un editor local de partidas guardadas para Baldur's Gate 3 en Windows. Abre tus partidas, muestra lo que contienen y escribe los cambios en una partida nueva.
 
-> [!WARNING]
-> **Comprobado en parte en el juego.** Baldur's Gate 3 ha cargado y vuelto a guardar una partida con el nombre y el aspecto cambiados. Los objetos añadidos, los objetos eliminados y los personajes movidos aún no se han confirmado en el juego. Cada archivo editado se vuelve a leer y se comprueba antes de conservarlo. Guarda tus partidas originales y prueba con una partida normal antes que con una de Modo Honor.
+> [!NOTE]
+> **Probado en el juego.** Baldur's Gate 3 carga partidas con el nombre y el aspecto cambiados, objetos añadidos, objetos eliminados y personajes movidos. Además, cada archivo editado se vuelve a leer y se comprueba antes de conservarlo. Los mods y las actualizaciones del juego aún pueden dar sorpresas: conserva tus partidas originales y prueba con una partida normal antes que con una del Modo Honor.
 
 ## Qué necesitas
 
 - Windows
-- [Node.js](https://nodejs.org) 22.15 o posterior
 - Baldur's Gate 3 instalado con Steam
 
 No hay que instalar nada más. La aplicación se abre en su propia ventana en Edge o Chrome, o en una pestaña de tu navegador habitual si no tienes ninguno de los dos. Lee los nombres, iconos y fuentes de tu propia copia del juego, así que aquí no se incluye ningún archivo del juego.
 
 ## Cómo empezar
 
-1. Descarga el proyecto (Code y luego Download ZIP) y descomprímelo.
+1. Descarga [BG3-Save-Editor.zip](https://github.com/noahtmm/bg3-save-editor/releases/latest/download/BG3-Save-Editor.zip) y descomprímelo. Node.js viene incluido.
 2. Cierra Baldur's Gate 3.
 3. Haz doble clic en `start.cmd`.
+
+O instálala con un comando en PowerShell. Crea accesos directos en el escritorio y en el menú Inicio, y si lo ejecutas de nuevo, la actualiza:
+
+```powershell
+irm https://raw.githubusercontent.com/noahtmm/bg3-save-editor/main/install.ps1 | iex
+```
+
+También puedes [descargar el código fuente](https://github.com/noahtmm/bg3-save-editor/archive/refs/heads/main.zip) y abrir `start.cmd`. En ese caso necesitas [Node.js](https://nodejs.org) 22.15 o posterior.
 
 El primer inicio tarda unos segundos más, porque la aplicación lee los nombres de los archivos del juego.
 

@@ -1,5 +1,5 @@
 name: It worked in the game
-description: Tell us about an edited save that loaded, so the README can say what is proven
+description: Tell us about an edited save that loaded, so we know which versions and mods work
 labels: [proven in game]
 body:
   - type: checkboxes
