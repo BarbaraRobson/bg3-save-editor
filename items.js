@@ -71,8 +71,8 @@ exports.create=(s,na,adds,cat)=>{const g=G.walk(na),{b,m}=g;if(g.unknown.size)th
 
 // After writing and reading back: is the speldata the one create() checked, are the new items right in both places,
 // and did nobody else gain or lose anything?
-exports.verify=(a,r,made,na)=>{if(made.length&&!r.b.equals(na))return false;if(!made.length)return r.data.chars.every((c,i)=>c.items.length===a.data.chars[i].items.length);
+exports.verify=(a,r,made,na,lost=new Set())=>{const less=c=>c.items.filter(i=>lost.has(i.id)).length;if(made.length&&!r.b.equals(na))return false;if(!made.length)return r.data.chars.every((c,i)=>c.items.length===a.data.chars[i].items.length-less(a.data.chars[i]))&&r.m.ents.length===a.m.ents.length-lost.size;
   for(const x of made){const c=r.data.chars.find(c=>c.id===x.char),i=c&&c.items.find(i=>i.id===x.id);if(!i||i.tpl!==x.tpl||i.name!==x.name||i.stats!==x.stats||(i.amount?r.fields.get(i.amount).value:1)!==x.amount)return false}
-  for(const c of a.data.chars){const d=r.data.chars.find(d=>d.id===c.id),n=made.filter(x=>x.char===c.id).length;if(!d||d.items.length!==c.items.length+n||d.equipment.length!==c.equipment.length)return false;const at=new Set(d.items.map(i=>i.slot));if(at.size!==d.items.length)return false}
+  for(const c of a.data.chars){const d=r.data.chars.find(d=>d.id===c.id),n=made.filter(x=>x.char===c.id).length;if(!d||d.items.length!==c.items.length+n-less(c)||d.equipment.length!==c.equipment.length)return false;const at=new Set(d.items.map(i=>i.slot));if(at.size!==d.items.length)return false}
   const pair=lsf.items(r.d);for(const x of made){const p=pair.get(x.id);if(!p||lsf.val(r.d,p.C.a.TemplateID)!==x.tpl||lsf.val(r.d,p.I.a.CurrentTemplate)!==x.tpl||p.stats!==x.stats)return false}
-  const count=d=>{const f=d.nodes.find(n=>n.name==='ItemFactory');return f.kids.map(k=>d.nodes[k].kids.length)};const ca=count(a.d),cr=count(r.d);return r.m.ents.length===a.m.ents.length+made.length&&ca.every((n,i)=>cr[i]===n+made.length)};
+  const count=d=>{const f=d.nodes.find(n=>n.name==='ItemFactory');return f.kids.map(k=>d.nodes[k].kids.length)};const ca=count(a.d),cr=count(r.d);return r.m.ents.length===a.m.ents.length+made.length-lost.size&&ca.every((n,i)=>cr[i]===n+made.length-lost.size)};

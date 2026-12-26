@@ -14,16 +14,18 @@ const extra=(d,x,v)=>{const o={};for(const k of XF)if(x.a[k])o[k]=v(k);const kid
 exports.build=dir=>{
   // Patch paks are found by name so later hotfixes are picked up too; load order = patch number
   const num=f=>+(f.match(/HotFix(\d+)/)||[0,0])[1],patches=fs.readdirSync(dir).filter(f=>/^Patch\d+.*\.pak$/i.test(f)&&!/_\d+\.pak$/.test(f)).sort((a,b)=>num(a)-num(b)).map(f=>f.slice(0,-4));
-  const text=new Map(),T=new Map(),S=new Map(),classes={},resources={},feats={},quests={},looks={},origins={},races={},bgs={},gods={},featRules={},wayp={},trig={},marks={},places={},flags={},prog=new Map(),lists={skills:{},spells:{},passives:{}};
+  const text=new Map(),T=new Map(),S=new Map(),classes={},resources={},feats={},quests={},looks={},origins={},races={},bgs={},gods={},featRules={},wayp={},trig={},marks={},places={},maps=[],mapFile={},spot=new Map(),flags={},prog=new Map(),lists={skills:{},spells:{},passives:{}};
   const loca=b=>{const n=b.readUInt32LE(4);let o=b.readUInt32LE(8);for(let i=0;i<n;i++){const p=12+i*70,l=b.readUInt32LE(p+66);text.set(b.toString('latin1',p,b.indexOf(0,p)),b.toString('utf8',o,o+l-1));o+=l}};
   const open=(f,fn)=>{if(!fs.existsSync(dir+'/'+f+'.pak'))return;const p=pak.open(dir+'/'+f+'.pak');try{fn(p)}finally{p.close()}};
+  // Where something placed in the world stands
+  const stand=(d,x)=>{const t=x.kids.map(k=>d.nodes[k]).find(k=>k.name==='Transform'&&k.a.Position),r=t&&d.raw(t.a.Position);if(r)spot.set(lsf.val(d,x.a.MapKey),[0,4,8].map(o=>r.readFloatLE(o)))};
   const locas=p=>{for(const n of p.files.keys())if(/Localization\/English\/.*\.loca$/i.test(n))loca(p.read(n))};
   open('Localization/English',locas);
   for(const f of ['Shared','Gustav','GustavX',...patches])open(f,p=>{
     locas(p);
     for(const n of p.files.keys()){
       if(/RootTemplates\/.*\.lsf$/.test(n)||/Mods\/Gustav[^/]*\/(Globals|Levels)\/.*\/(Characters|Items)\/_merged\.lsf$/.test(n)){let d;try{d=lsf.parse(p.read(n))}catch{continue}
-        for(const x of d.nodes)if(x.name==='GameObjects'&&x.a.MapKey){const v=k=>lsf.val(d,x.a[k]);T.set(v('MapKey'),{t:v('Type'),n:v('Name'),d:v('DisplayName'),s:v('Stats'),e:v('Description'),i:v('Icon'),l:n.startsWith('Mods/')?1:0,p:v('ParentTemplateId')||v('TemplateName'),x:v('Type')==='item'?extra(d,x,v):null})}}
+        for(const x of d.nodes)if(x.name==='GameObjects'&&x.a.MapKey){const v=k=>lsf.val(d,x.a[k]);if(n.startsWith('Mods/'))stand(d,x);T.set(v('MapKey'),{t:v('Type'),n:v('Name'),d:v('DisplayName'),s:v('Stats'),e:v('Description'),i:v('Icon'),l:n.startsWith('Mods/')?1:0,p:v('ParentTemplateId')||v('TemplateName'),x:v('Type')==='item'?extra(d,x,v):null})}}
       else if(/Stats\/Generated\/Data\/.*\.txt$/.test(n)){let c;for(const l of p.read(n).toString('utf8').split(/\r?\n/)){const m=l.match(/^(new entry|type|using) "([^"]*)"/)||l.match(/^(data) "([^"]*)" "([^"]*)"/);if(!m)continue;
         if(m[1]==='new entry'){c={name:m[2],data:{}};const o=S.get(m[2]);if(o)Object.assign(c,{data:o.data,using:o.using,type:o.type});S.set(m[2],c)}else if(m[1]==='type')c.type=m[2];else if(m[1]==='using'){if(m[2]!==c.name)c.using=m[2]}else c.data[m[2]]=m[3]}}
       else if(/\/ClassDescriptions\.lsx$/.test(n))for(const a of nodes(p.read(n).toString(),'ClassDescription'))classes[a.UUID]={n:a.Name,d:a.DisplayName,p:a.ParentGuid,t:a.ProgressionTableUUID,e:a.Description};
@@ -37,7 +39,11 @@ exports.build=dir=>{
       else if(/\/(CharacterCreation(HairColor|EyeColor|SkinColor|AppearanceVisual|SharedVisual|AppearanceMaterial)|Voice)s\.lsx$/.test(n)){const K=n.match(/([A-Za-z]+)s\.lsx$/)[1];for(const a of nodes(p.read(n).toString(),K))looks[a.UUID]=[a.DisplayName,a.SlotName||a.MaterialType||'',(a.UIColor||'').replace(/^#..(?=.{6}$)/,'#'),[K.replace('CharacterCreation',''),a.SlotName||a.MaterialType||'',a.RaceUUID,a.BodyType,a.BodyShape,a.RootTemplate,a.TableUUID].map(x=>x||'').join('|')]}
       // Waypoints come from the story script, their level and position from the trigger you arrive at
       else if(/Goals\/_Gustav_Waypoints.*\.txt$/.test(n))for(const m of p.read(n).toString().matchAll(/^DB_WaypointInfo\("([^"]+)",\s*"([^"]+)",\s*(?:\(ITEM\))?\w+?_([0-9a-f-]{36}),\s*(?:\(TRIGGER\))?\w+?_([0-9a-f-]{36})\)/gm))wayp[m[2]]=m[4];
-      else if(/Globals\/.*\/Triggers\/_merged\.lsf$/.test(n)){let d;try{d=lsf.parse(p.read(n))}catch{continue}for(const x of d.nodes)if(x.name==='GameObjects'&&x.a.MapKey){const t=x.kids.map(k=>d.nodes[k]).find(k=>k.name==='Transform'&&k.a.Position),r=t&&d.raw(t.a.Position);trig[lsf.val(d,x.a.MapKey)]=[x.a.LevelName?lsf.val(d,x.a.LevelName):n.split('/')[3],r?[0,4,8].map(o=>r.readFloatLE(o)):null]}}
+      else if(/Globals\/.*\/Triggers\/_merged\.lsf$/.test(n)){let d;try{d=lsf.parse(p.read(n))}catch{continue}for(const x of d.nodes)if(x.name==='GameObjects'&&x.a.MapKey){stand(d,x);const k=lsf.val(d,x.a.MapKey);trig[k]=[x.a.LevelName?lsf.val(d,x.a.LevelName):n.split('/')[3],spot.get(k)||null]}}
+      // Region maps: which picture, and the piece of the world it covers (centre and size). Houses and floors have their own small ones
+      else if(/Levels\/[A-Z]{3}_(Main_A|Avernus_C)\/WorldMap\/.*\.lsf$/.test(n)){let d;try{d=lsf.parse(p.read(n))}catch{continue}for(const x of d.nodes)if(x.a.WorldX&&x.a.TextureFilePath){const v=k=>lsf.val(d,x.a[k]);if(!v('BuildingUUID')&&v('WorldWidth')>250&&v('TextureFilePath').length===36)maps.push([n.split('Levels/')[1].split('/')[0],v('TextureFilePath'),v('WorldX'),v('WorldZ'),v('WorldWidth'),v('WorldHeight')])}}
+      else if(/_Minimaps\/_merged\.lsf$/.test(n)){let d;try{d=lsf.parse(p.read(n))}catch{continue}for(const x of d.nodes)if(x.a.GTexFileName&&x.a.ID)mapFile[lsf.val(d,x.a.ID)]=lsf.val(d,x.a.GTexFileName)}
+      else if(/Mods\/Gustav[^/]*\/Levels\/.*\/Triggers\/_merged\.lsf$/.test(n)){let d;try{d=lsf.parse(p.read(n))}catch{continue}for(const x of d.nodes)if(x.name==='GameObjects'&&x.a.MapKey)stand(d,x)}
       else if(/Journal\/Markers\/.*\.lsx$/.test(n)){for(const a of nodes(p.read(n).toString(),'Marker'))if(a.MarkerIcon==='LocationMarker'&&a.MarkerID)marks[a.MarkerID]=a}
       else if(/\/Flags\/[^/]*\.lsf$/.test(n)){let d;try{d=lsf.parse(p.read(n))}catch{continue}for(const x of d.nodes)if(x.a.UUID&&x.a.Name){const f=lsf.val(d,x.a.Name),e=x.a.Description?lsf.val(d,x.a.Description):'';flags[lsf.val(d,x.a.UUID)]=e&&e!==f+'description'?[f,e.trim()]:[f]}}
       else if(/Mods\/Gustav[^/]*\/Localization\/[^/]*\.lsf$/.test(n)){let d;try{d=lsf.parse(p.read(n))}catch{continue}for(const x of d.nodes)if(x.a.UUID&&x.a.Content){const k=lsf.val(d,x.a.UUID);if(/^WAYP_|_SUB/.test(k))places[k]=String(lsf.val(d,x.a.Content)).split(';')[0]}}
@@ -74,10 +80,11 @@ exports.build=dir=>{
   for(const [t,...v] of prog.values())(out.prog[t]=out.prog[t]||[]).push(v);
   for(const k in classes){out.classes[k][3]=classes[k].t||'';out.classes[k][4]=plain(tx(classes[k].e))}out.looks={};for(const k in looks)out.looks[k]=[tx(looks[k][0]),looks[k][1],looks[k][2],looks[k][3]];
   out.waypoints={};for(const k in wayp){const t=trig[wayp[k]];if(t)out.waypoints[k]=[(text.get(places[k])||k).trim(),wayp[k],t[0],t[1]]}
-  out.places={};for(const k in marks)out.places[k]=[(text.get(marks[k].DisplayText)||k).trim(),marks[k].MarkerLevel];
+  out.places={};for(const k in marks)out.places[k]=[(text.get(marks[k].DisplayText)||k).trim(),marks[k].MarkerLevel,spot.get(marks[k].MarkerTargetObjectUUID)||null];
+  out.maps=[...new Map(maps.filter(m=>mapFile[m[1]]).map(m=>[m[1],m])).values()].map(([l,id,...w])=>[l,mapFile[id],...w]);
   out.areas={};for(const k in places)if(!k.startsWith('WAYP_'))out.areas[k]=text.get(places[k])||'';out.flags=flags;
   for(const k in races)out.races[k]=[tx(races[k].d)||races[k].n||k,races[k].n||'',races[k].p||'',races[k].t||'',plain(tx(races[k].e))];for(const k in bgs)out.bgs[k]=[tx(bgs[k].d)||k,bgs[k].p,plain(tx(bgs[k].e))];for(const k in gods)out.gods[k]=[tx(gods[k].d)||gods[k].n||k,gods[k].n||'',plain(tx(gods[k].e))];
   return out};
 exports.load=(cache,dir=exports.findGame())=>{if(!dir)return null;const key=fs.readdirSync(dir).filter(f=>/\.pak$/.test(f)).map(f=>f+fs.statSync(dir+'/'+f).size).join(),f=path.join(cache,'catalog.json');
-  try{const c=JSON.parse(fs.readFileSync(f));if(c.key===key&&c.v===8)return c.data}catch{}
-  const data=exports.build(dir);fs.mkdirSync(cache,{recursive:true});fs.writeFileSync(f,JSON.stringify({key,v:8,data}));return data};
+  try{const c=JSON.parse(fs.readFileSync(f));if(c.key===key&&c.v===9)return c.data}catch{}
+  const data=exports.build(dir);fs.mkdirSync(cache,{recursive:true});fs.writeFileSync(f,JSON.stringify({key,v:9,data}));return data};

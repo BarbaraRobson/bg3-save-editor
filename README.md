@@ -27,10 +27,14 @@ The first start takes a few seconds longer, because the app reads the names from
 | Character | Hit points, XP, ability scores, resources, some skills, feats, spells and passives |
 | Custom characters | Name, colours, hair, head, beard, tattoo, makeup, scar and voice |
 | Position | Coordinates, or a move to a waypoint or companion in the same region |
-| Inventory | Add most items, change stack sizes, swap worn and carried items |
-| World | Unlock waypoints, reveal places, story flags, days passed, companion approval, journal entries |
+| Inventory | Add most items, remove some, change stack sizes, swap worn and carried items |
+| Item sets and looks | Save a list of items or a look, and use it in any save |
+| Quick actions | Rest everyone, give the party the same experience, unlock all waypoints |
+| World | See the region maps, unlock waypoints, reveal places, story flags, days passed, companion approval, journal entries |
 
 Race, class, subclass and region are only shown. The game stores them in many places that have to agree, and it is not yet known how to change them all safely.
+
+An item can only be removed when nothing else in the save refers to it. Containers, keys, story items and items the story or a region remembers have to stay, and the app says why.
 
 Story flags do not run the scripts that normally follow them, so changing one can leave a quest in a state the game never makes.
 
@@ -38,7 +42,7 @@ Story flags do not run the scripts that normally follow them, so changing one ca
 
 - A normal save is never overwritten. Your changes become a new save.
 - Honour Mode has a single slot, so that save is replaced. A backup is made first.
-- Backups, exports and the name cache are in `Documents\BG3 Save Editor`.
+- Backups, exports, item sets, looks and the name cache are in `Documents\BG3 Save Editor`.
 - The app only listens on your own computer (127.0.0.1) and sends nothing to the internet.
 
 ## Tests

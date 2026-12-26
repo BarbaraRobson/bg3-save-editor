@@ -1,13 +1,14 @@
 // LSPK v18 packages (.lsv/.pak): read, and rewrite with some files replaced
 const fs=require('fs'),z=require('zlib'),cr=require('crypto'),{lz4,lz4Store}=require('./lz4.js');
 exports.open=f=>{
-  const h=fs.openSync(f,'r'),rd=(o,n)=>{const b=Buffer.alloc(n);if(fs.readSync(h,b,0,n,o)!==n)throw Error('The file is truncated: '+f);return b};
+  const h=fs.openSync(f,'r'),rd=(o,n,from=h)=>{const b=Buffer.alloc(n);if(fs.readSync(from,b,0,n,o)!==n)throw Error('The file is truncated: '+f);return b};
   try{
     const H=rd(0,40);if(H.toString('latin1',0,4)!=='LSPK'||H.readUInt32LE(4)!==18)throw Error('Unknown package format (LSPK 18 required): '+f);
     const t=rd(Number(H.readBigUInt64LE(8)),H.readUInt32LE(16)),n=t.readUInt32LE(0),T=lz4(t.subarray(8,8+t.readUInt32LE(4)),n*272),files=new Map();
     for(let i=0;i<n;i++){const e=T.subarray(i*272,i*272+272);files.set(e.toString('utf8',0,e.indexOf(0)),{off:e.readUInt32LE(256)+e.readUInt16LE(260)*2**32,part:e[262],fl:e[263],ds:e.readUInt32LE(264),us:e.readUInt32LE(268)})}
-    const raw=n=>{const e=files.get(n);if(!e)throw Error('Missing from the package: '+n);return rd(e.off,e.ds)};
-    return{H,files,raw,close:()=>fs.closeSync(h),read:n=>{const r=raw(n),e=files.get(n),k=e.fl&15;return k===0?r:k===1?z.inflateSync(r):k===2?lz4(r,e.us):z.zstdDecompressSync(r)}};
+    // Large game packages continue in name_1.pak, name_2.pak and so on; at and len read a piece of a stored file
+    const parts=new Map([[0,h]]),raw=(n,at=0,len)=>{const e=files.get(n);if(!e)throw Error('Missing from the package: '+n);if(!parts.has(e.part))parts.set(e.part,fs.openSync(f.replace(/\.pak$/i,'_'+e.part+'.pak'),'r'));return rd(e.off+at,len??e.ds,parts.get(e.part))};
+    return{H,files,raw,close:()=>{for(const x of parts.values())fs.closeSync(x)},read:n=>{const r=raw(n),e=files.get(n),k=e.fl&15;return k===0?r:k===1?z.inflateSync(r):k===2?lz4(r,e.us):z.zstdDecompressSync(r)}};
   }catch(e){fs.closeSync(h);throw e}
 };
 // Game's package hash: MD5 of all unpacked files in case-insensitive name order, every byte + 1

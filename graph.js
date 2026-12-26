@@ -3,13 +3,14 @@
 // It was worked out from real saves; a type or list it does not know makes the save read-only for adding items.
 const S=require('./schema.json'),L=require('./lsmf.js'),B=48,NONE=0xffffffffffffffffn,up=n=>(n+7)&~7;
 exports.walk=b=>{const m=L.parse(b),names=m.u(16)+B,ns=b.readUInt32LE(32),types=[...m.types.values()],live=types.filter(t=>t.n).sort((x,y)=>x.off-y.off),heap=Math.max(...live.map(t=>t.off+t.n*t.size));
-  const at=[],end=new Set(),seen=new Set(),used=[],lists=[],unknown=new Set(),add=(q,e)=>{if(seen.has(q))return false;seen.add(q);at.push(q);if(e)end.add(q);return true};
+  const at=[],edges=[],end=new Set(),seen=new Set(),used=[],lists=[],unknown=new Set(),add=(q,e)=>{if(seen.has(q))return false;seen.add(q);at.push(q);if(e)end.add(q);return true};
   const get=q=>{const v=b.readBigUInt64LE(q);if(v===NONE)return -1;const a=Number(v)+B;if(a>names)throw Error('Pointer outside the game data');return a};
-  const field=(q,k,key)=>{if(k==='n'){if(b.readBigUInt64LE(q)!==NONE&&b.readBigUInt64LE(q)!==0n)unknown.add(key);return}const a=get(q);if(a<0||a===B)return;if(!add(q))return;if(k==='s'){const n=b.readUInt32LE(q+8);if(a+n>names)throw Error('Text outside the game data');used.push([a,a+n]);return}if(k==='p')return;const z=get(q+8);if(z<a)throw Error('Invalid list: '+key);add(q+8,true);if(z===a)end.add(q);if(k==='h'&&a>=heap){used.push([a,z]);if(z>a)lists.push([key,a,z]);const l=S.lists[key];if(z>a){if(!l){unknown.add(key);return}const [st,f]=l,fk=Object.entries(f);if(fk.length){if((z-a)%st){unknown.add(key);return}for(let e=a;e<z;e+=st)for(const [o,x] of fk)field(e+ +o,x,key+'+'+o)}}}};
+  const sizeAt=a=>{let l=0,h=live.length-1;while(l<h){const c=(l+h+1)>>1;live[c].off<=a?l=c:h=c-1}return a<live[l].off+live[l].n*live[l].size?live[l].size:0};
+  const field=(q,k,key)=>{if(k==='n'){if(b.readBigUInt64LE(q)!==NONE&&b.readBigUInt64LE(q)!==0n)unknown.add(key);return}const a=get(q);if(a<0||a===B)return;if(!add(q))return;if(k==='s'){const n=b.readUInt32LE(q+8);if(a+n>names)throw Error('Text outside the game data');used.push([a,a+n]);edges.push([q,a,a+n]);return}if(k==='p'){edges.push([q,a,a+(sizeAt(a)||8)]);return}const z=get(q+8);if(z<a)throw Error('Invalid list: '+key);add(q+8,true);edges.push([q,a,z]);if(z===a)end.add(q);if(k==='h'&&a>=heap){used.push([a,z]);if(z>a)lists.push([key,a,z]);const l=S.lists[key];if(z>a){if(!l){unknown.add(key);return}const [st,f]=l,fk=Object.entries(f);if(fk.length){if((z-a)%st){unknown.add(key);return}for(let e=a;e<z;e+=st)for(const [o,x] of fk)field(e+ +o,x,key+'+'+o)}}}};
   for(const t of live){const f=S.types[t.name+'|'+t.size];if(!f){if(t.size>=8)unknown.add(t.name+'|'+t.size);continue}const fk=Object.entries(f);for(let i=0;i<t.n;i++)for(const [k,x] of fk)field(t.off+i*t.size+ +k,x,t.name+'+'+k)}
   // Header, then the name and position of each type
   const hdr=[16];for(let i=0;i<types.length;i++)hdr.push(names+ns+i*48+40);for(const q of hdr)add(q);
-  return{b,m,names,ns,types,heap,at,end,used,lists,unknown}};
+  return{b,m,names,ns,types,heap,at,edges,end,used,lists,unknown}};
 // Which bytes of the heap nothing points at (should be alignment gaps only)
 exports.holes=g=>{const c=new Uint8Array(g.names);for(const [a,z] of g.used)c.fill(1,a,z);const r=[];for(let q=g.heap,s=-1;q<=g.names;q++){const f=q<g.names&&!c[q];if(f){if(s<0)s=q}else if(s>=0){if(q-s>7)r.push([s,q-s]);s=-1}}return r};
 

@@ -1,0 +1,16 @@
+// Region maps. The game keeps them as 128-pixel tiles in its virtual textures (.gts index, .gtp pages);
+// one map is put back together as a DXT5 picture, which the page unpacks like every other texture
+const fs=require('fs'),pak=require('./pak.js');
+const fastlz=(s,n)=>{const d=Buffer.alloc(n),two=s[0]>>5===1;let i=1,o=0,c=s[0]&31;for(;;){if(c>=32){let l=(c>>5)-1,f=(c&31)<<8,x;if(l===6)do{x=s[i++];l+=x}while(two&&x===255);x=s[i++];f+=x;if(two&&x===255&&f===8191){f=(s[i++]<<8)+s[i++]+8191}l+=3;let r=o-f-1;if(r<0||o+l>n)throw Error('Damaged map tile');while(l--)d[o++]=d[r++]}else{c++;if(o+c>n)throw Error('Damaged map tile');s.copy(d,o,i,i+c);o+=c;i+=c}if(i>=s.length)break;c=s[i++]}return d.subarray(0,o)};
+exports.fastlz=fastlz;
+exports.open=dir=>{const file=dir+'/VirtualTextures.pak';if(!fs.existsSync(file))return()=>null;
+  let p;return(id,max=1700)=>{p??=pak.open(file);const page=/^[0-9a-f]{32}$/.test(id)&&[...p.files.keys()].find(n=>n.endsWith('_'+id+'.gtp'));if(!page)return null;const gts=page.replace('_'+id+'.gtp','.gts'),H=p.raw(gts,0,200),u=(b,o)=>b.readUInt32LE(o),U=(b,o)=>Number(b.readBigUInt64LE(o));
+    if(H.toString('latin1',0,4)!=='GRPG'||u(H,4)!==5)throw Error('Unknown map format');const layers=u(H,28),levels=u(H,40),tile=u(H,52),edge=u(H,60),inner=tile-2*edge,size=u(H,128),list=p.raw(gts,U(H,148),u(H,144)),at=list.indexOf(Buffer.from(id,'utf16le'));if(at<0)return null;
+    // Neighbouring textures share the tile grid: only tiles in this map's own page file belong to it
+    const pf=u(H,132),names=p.raw(gts,U(H,136),pf*536);let own=0;while(own<pf&&!names.toString('utf16le',own*536,own*536+512).includes(id))own++;if(own===pf)return null;const tag=t=>{const i=list.indexOf(t,at,'latin1');if(i<0)throw Error('Unknown map format');return u(list,i+8)},W=tag('WDTH'),Hh=tag('HGHT'),X=tag('XXXX'),Y=tag('YYYY');let L=0;while(L<levels-1&&Math.max(W,Hh)>>L>max)L++;
+    // Whole tiles; the picture's own corner is on a tile edge at the levels used here
+    const w=Math.ceil((W>>L)/4)*4,h=Math.ceil((Hh>>L)/4)*4,x0=X>>L,y0=Y>>L;if(x0%4||y0%4)throw Error('Unknown map format');const lv=p.raw(gts,U(H,44)+L*16,16),cols=u(lv,0),out=Buffer.alloc(w/4*(h/4)*16),pages=new Map(),B=inner/4,bw=w/4;
+    for(let ty=Math.floor(y0/inner);ty*inner<y0+h;ty++)for(let tx=Math.floor(x0/inner);tx*inner<x0+w;tx++){const n=u(p.raw(gts,U(lv,8)+(ty*cols+tx)*layers*4,4),0);if(n>=0x80000000)continue;const info=p.raw(gts,U(H,72)+n*12,12);if(info.readUInt16LE(0)!==own)continue;const pg=info.readUInt16LE(2);
+      if(!pages.has(pg))pages.set(pg,p.raw(page,pg*size,Math.min(size,p.files.get(page).ds-pg*size)));const P=pages.get(pg),head=pg?0:24,o=u(P,head+4+info.readUInt16LE(4)*4);if(u(P,o)!==9)continue;const d=fastlz(P.subarray(o+12,o+12+u(P,o+8)),tile*tile*2);
+      for(let r=0;r<B;r++)for(let c=0;c<B;c++){const px=tx*B+c-x0/4,py=ty*B+r-y0/4;if(px>=0&&py>=0&&px<bw&&py<h/4)d.copy(out,(py*bw+px)*16,((r+edge/4)*tile/4+c+edge/4)*16,((r+edge/4)*tile/4+c+edge/4+1)*16)}}
+    const dds=Buffer.alloc(128);dds.write('DDS ',0);dds.writeUInt32LE(124,4);dds.writeUInt32LE(0x1007,8);dds.writeUInt32LE(h,12);dds.writeUInt32LE(w,16);dds.writeUInt32LE(32,76);dds.writeUInt32LE(4,80);dds.write('DXT5',84);dds.writeUInt32LE(0x1000,108);return Buffer.concat([dds,out])}};

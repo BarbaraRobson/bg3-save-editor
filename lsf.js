@@ -35,7 +35,13 @@ exports.rebuild=(d,V,replace,add)=>{const{b,Ns,As}=d;if(d.sib)throw Error('Unkno
   d.nodes.forEach((n,i)=>{flushN(i);nr(Ns.d.readUInt32LE(i*12),n.parent<0?n.parent:map(n.parent),n.fa<0?n.fa:amap(n.fa))});flushN(d.nodes.length);
   j=0;const flushA=i=>{while(j<ins.length&&ins[j].a===i){for(const a of newA[j])ar(...a);j++}};
   d.attrs.forEach((a,i)=>{flushA(i);ar(As.d.readUInt32LE(i*12),a.type,replace.get(a)||V.subarray(a.off,a.off+a.len),map(a.node))});flushA(d.attrs.length);
-  const pack=(o,x,di)=>!m||!di?x:m===2?lz4Frame(b.subarray(o.at,o.at+7),x):z.zstdCompressSync(x),H=Buffer.from(b.subarray(0,Ns.at)),out=[H];
+  return sections(d,m,nodes,attrs,vals)};
+
+// Same file without some nodes and everything under them, and with some values replaced
+exports.without=(d,roots,replace=new Map())=>{const{b,Ns,As}=d;if(d.sib)throw Error('Unknown LSF variant');const m=b[56]&15,off=new Set(roots),nmap=[],amap=[],nodes=[],attrs=[],vals=[];let nn=0,na=0;d.nodes.forEach((n,i)=>{if(off.has(n.parent))off.add(i);nmap.push(nn);if(!off.has(i))nn++});d.attrs.forEach(a=>{amap.push(na);if(!off.has(a.node))na++});
+  d.nodes.forEach((n,i)=>{if(off.has(i))return;const w=Buffer.from(Ns.d.subarray(i*12,i*12+12));if(n.fa>=0)w.writeInt32LE(amap[n.fa],4);if(n.parent>=0)w.writeInt32LE(nmap[n.parent],8);nodes.push(w)});
+  d.attrs.forEach((a,i)=>{if(off.has(a.node))return;const w=Buffer.from(As.d.subarray(i*12,i*12+12)),v=replace.get(a)||d.raw(a);w.writeUInt32LE((a.type|v.length<<6)>>>0,4);w.writeInt32LE(nmap[a.node],8);attrs.push(w);vals.push(v)});return sections(d,m,nodes,attrs,vals)};
+const sections=(d,m,nodes,attrs,vals)=>{const{b,Ns,As}=d,pack=(o,x,di)=>!m||!di?x:m===2?lz4Frame(b.subarray(o.at,o.at+7),x):z.zstdCompressSync(x),H=Buffer.from(b.subarray(0,Ns.at)),out=[H];
   [[Ns,nodes,4],[As,attrs,6],[d.V,vals,8]].forEach(([o,l,k])=>{const u=Buffer.concat(l),c=pack(o,u,d.s[k+1]);H.writeUInt32LE(u.length,16+k*4);if(d.s[k+1])H.writeUInt32LE(c.length,16+(k+1)*4);out.push(c)});out.push(b.subarray(d.V.at+d.V.n));return Buffer.concat(out)};
 
 // The items in Globals.lsf: entity id (hex) → its two nodes and the rules entry it was made from
