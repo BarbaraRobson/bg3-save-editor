@@ -1,0 +1,29 @@
+name: Something is wrong
+description: An error, a wrong value, or a save that does not load
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what did you see? Copy any message from the app.
+    validations:
+      required: true
+  - type: dropdown
+    id: load
+    attributes:
+      label: Does the edited save load in the game?
+      options: [Not tried, 'Yes', 'No', I could not save]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Game version
+      description: Under World, Campaign in the app
+  - type: checkboxes
+    id: mods
+    attributes:
+      label: Mods
+      options:
+        - label: I play with mods

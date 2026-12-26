@@ -1,26 +1,66 @@
+<div align="center">
+
+<img src="docs/logo.svg" alt="BG3 Save Editor logo: a twenty-sided die with a save arrow" width="130">
+
 # BG3 Save Editor
 
-[Español](.github/README-es.md) / [Français](.github/README-fr.md) / [Deutsch](.github/README-de.md) / [Italiano](.github/README-it.md) / [日本語](.github/README-ja.md) / [한국어](.github/README-ko.md) / [简体中文](.github/README-zh-Hans.md) / [繁體中文](.github/README-zh-Hant.md)
+**Open a Baldur's Gate 3 save, change what you want, and keep the original.**
 
-A local save editor for Baldur's Gate 3 on Windows. It opens your saves, shows what is in them and writes your changes to a new save.
+Characters, items, looks, waypoints and the journal, in an interface<br>
+drawn with the art from your own copy of the game.
 
+[![Tests](https://github.com/noahtmm/bg3-save-editor/actions/workflows/tests.yml/badge.svg)](https://github.com/noahtmm/bg3-save-editor/actions/workflows/tests.yml)
+![Windows](https://img.shields.io/badge/Windows-10%20and%2011-1e4a5c?style=flat-square)
+![Node.js 22.15 or later](https://img.shields.io/badge/Node.js-22.15%2B-b98146?style=flat-square)
+![No dependencies](https://img.shields.io/badge/dependencies-none-6d5c4d?style=flat-square)
+[![MIT license](https://img.shields.io/badge/license-MIT-f2c989?style=flat-square)](LICENSE)
+
+<sub>**English** · [Español](docs/readme/README-es.md) · [Français](docs/readme/README-fr.md) · [Deutsch](docs/readme/README-de.md) · [Italiano](docs/readme/README-it.md) · [日本語](docs/readme/README-ja.md) · [한국어](docs/readme/README-ko.md) · [简体中文](docs/readme/README-zh-Hans.md) · [繁體中文](docs/readme/README-zh-Hant.md)</sub>
+
+<img src="docs/screenshots/character-en.jpg" alt="The Abilities page for a level 11 paladin: six scores with plus and minus buttons, the party's portraits to the left and a summary to the right" width="1000">
+
+[Get started](#get-started) · [What you can change](#what-you-can-change) · [Your saves](#your-saves) · [Contributing](CONTRIBUTING.md)
+
+</div>
+
+> [!WARNING]
 > **Partly proven in the game.** One save with a changed name and looks has been loaded and saved again by Baldur's Gate 3. Added items, removed items and moved characters have not been confirmed in the game yet. Every edited file is read back and checked before it is kept. Keep your original saves, and try a normal save before an Honour Mode one.
 
-## What you need
+## Get started
 
-- Windows
-- [Node.js](https://nodejs.org) 22.15 or later
-- Baldur's Gate 3 installed through Steam
+You need Windows, [Node.js](https://nodejs.org) 22.15 or later, and Baldur's Gate 3 installed through Steam.
 
-There is nothing else to install. The app opens in its own window in Edge or Chrome, or as a tab in your usual browser if you have neither. The app reads names, icons and fonts from your own copy of the game, so no game files are included here.
-
-## Start
-
-1. Download the project (Code, then Download ZIP) and unpack it.
+1. [Download the project](https://github.com/noahtmm/bg3-save-editor/archive/refs/heads/main.zip) and unpack it.
 2. Quit Baldur's Gate 3.
 3. Double-click `start.cmd`.
 
-The first start takes a few seconds longer, because the app reads the names from the game files.
+The app opens in its own window in Edge or Chrome, or as a tab in your usual browser if you have neither. The first start takes a few seconds longer, because the app reads the names from the game files.
+
+## A look inside
+
+### Add items from the whole game
+
+Search, filter by type and rarity, then double-click or drag an item to a bag or a portrait. Hover to compare it with what the character wears.
+
+<img src="docs/screenshots/add-items.jpg" alt="The inventory with a character's bag in the middle and a searchable list of the game's items to the right" width="900">
+
+### Change how a character looks
+
+Custom characters can get new colours, hair, head, beard, tattoo, makeup, scar and voice. Save a look and use it in another save.
+
+<img src="docs/screenshots/appearance.jpg" alt="The Appearance page with colours for skin, hair and eyes, and lists for each feature" width="900">
+
+### See the region maps
+
+Unlock waypoints, reveal places, or move a character to a waypoint or a companion.
+
+<img src="docs/screenshots/map.jpg" alt="The map of the Lower City with waypoints, places and the party marked" width="900">
+
+### Check everything before you save
+
+Each change is listed next to the original value. Undo a single one, or go back through the history.
+
+<img src="docs/screenshots/changes.jpg" alt="A table with four changes, each with its original and new value and a Remove button" width="900">
 
 ## What you can change
 
@@ -32,39 +72,51 @@ The first start takes a few seconds longer, because the app reads the names from
 | Inventory | Add most items, remove some, change stack sizes, swap worn and carried items |
 | Item sets and looks | Save a list of items or a look, and use it in any save |
 | Quick actions | Rest everyone, give the party the same experience, unlock all waypoints |
-| World | See the region maps, unlock waypoints, reveal places, story flags, days passed, companion approval, journal entries |
+| World | Waypoints, places, story flags, days passed, companion approval, journal entries |
 
-Race, class, subclass and region are only shown. The game stores them in many places that have to agree, and it is not yet known how to change them all safely.
+<details>
+<summary><b>What it cannot do, and why</b></summary>
 
-An item can only be removed when nothing else in the save refers to it. Containers, keys, story items and items the story or a region remembers have to stay, and the app says why.
+- **Race, class, subclass and region are only shown.** The game stores them in many places that have to agree, and it is not yet known how to change them all safely.
+- **Some items have to stay.** An item can only be removed when nothing else in the save refers to it. Containers, keys, story items and items the story or a region remembers cannot be removed, and the app says why.
+- **Story flags do not run scripts.** Changing one can leave a quest in a state the game never makes.
+- **Items already in a save cannot move to another character.** New ones can go to anyone.
 
-Story flags do not run the scripts that normally follow them, so changing one can leave a quest in a state the game never makes.
-
-## Finding your way
-
-- `Ctrl+K` finds characters, items, quests, waypoints and screens in the open save.
-- `Ctrl+click` chooses several items in the bag, to remove them or copy their IDs.
-- Star an item to keep it under Items & Search, next to the ones you added last.
-- Press `?` for all shortcuts and the settings.
+</details>
 
 ## Your saves
 
-- A normal save is never overwritten. Your changes become a new save.
-- Honour Mode has a single slot, so that save is replaced. A backup is made first.
-- Restoring a backup happens fully or not at all, and the current save is backed up first.
+- **Normal saves are never overwritten.** Your changes become a new save.
+- **Honour Mode has a single slot,** so that save is replaced. A backup is made first.
+- **A backup is restored fully or not at all,** and the current save is backed up first.
+- **Nothing leaves your computer.** The app only listens on 127.0.0.1 and sends nothing to the internet.
 - Backups, exports, item sets, looks, settings and the name cache are in `Documents\BG3 Save Editor`.
-- The app only listens on your own computer (127.0.0.1) and sends nothing to the internet.
 
-## Tests
+## Languages
 
-The tests need a real save and write only to temporary files:
+The app speaks English, Spanish, French, German, Italian, Japanese, Korean, Simplified Chinese and Traditional Chinese. It starts in the language Windows uses, and you can change it under Settings.
 
-```powershell
-$env:BG3_SAVE = "C:\path\to\save.lsv"
-$env:BG3_CACHE = "$env:TEMP\bg3-cache"
-node --test
-```
+Names of items, spells and quests come from your game. They are in your language when the game is installed in it, otherwise in English. The translations have not been checked by native speakers yet, so [corrections are welcome](CONTRIBUTING.md#translations).
 
-## Legal
+## Shortcuts
 
-This is an unofficial fan project. It is not affiliated with or endorsed by Larian Studios or Wizards of the Coast. Baldur's Gate 3 and its content belong to their owners.
+| Keys | What they do |
+|---|---|
+| `Ctrl+K` | Find characters, items, quests, waypoints and screens in the open save |
+| `Ctrl+click` | Choose several items in the bag, to remove them or copy their IDs |
+| `Ctrl+Z`, `Ctrl+Y` | Undo, redo |
+| `?` | All shortcuts and the settings |
+
+## How it works
+
+A small local server written in Node.js reads the save, and a page in your browser shows it. Names, icons, maps and fonts are read from your installed game when they are needed, so no game files are included here. When you save, the app writes a new file, reads it back and compares it with the original. If anything other than your changes differs, the file is thrown away.
+
+## Contributing
+
+Bug reports, translations and tests in the game are all useful. [CONTRIBUTING.md](CONTRIBUTING.md) explains how the code is laid out and how to run the tests.
+
+## License and legal
+
+The code is released under the [MIT license](LICENSE). The license does not cover the game art in the screenshots.
+
+This is an unofficial fan project. It is not affiliated with or endorsed by Larian Studios or Wizards of the Coast. Baldur's Gate 3, its content and the game art in the screenshots belong to their owners.

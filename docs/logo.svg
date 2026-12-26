@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="BG3 Save Editor">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7dba6"/><stop offset="1" stop-color="#b98146"/></linearGradient>
+    <radialGradient id="b" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#24566a"/><stop offset="1" stop-color="#14100e"/></radialGradient>
+  </defs>
+  <path d="M100 10 178 55v90l-78 45-78-45V55z" fill="url(#b)" stroke="url(#g)" stroke-width="6" stroke-linejoin="round"/>
+  <g fill="none" stroke="url(#g)" stroke-width="3.5" stroke-linejoin="round">
+    <path d="M100 48 148 130H52z" fill="#14100e" fill-opacity=".55"/>
+    <path d="M100 10v38M22 55l78-7 78 7M22 55l30 75-30 15M178 55l-30 75 30 15M52 130l48 60 48-60"/>
+  </g>
+  <path d="M100 74v32m-13-12 13 13 13-13M84 119h32" fill="none" stroke="#fff3d9" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

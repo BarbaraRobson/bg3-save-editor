@@ -1,0 +1,20 @@
+name: It worked in the game
+description: Tell us about an edited save that loaded, so the README can say what is proven
+labels: [proven in game]
+body:
+  - type: checkboxes
+    id: kinds
+    attributes:
+      label: What did you change?
+      options:
+        - label: Added an item
+        - label: Removed an item
+        - label: Moved a character
+        - label: Something else
+  - type: textarea
+    id: more
+    attributes:
+      label: Details
+      description: Game version, which act, and whether you could play on and save again
+    validations:
+      required: true

@@ -1,0 +1,96 @@
+// Names for items, characters, spells etc. from the player's own game files; cached per game version
+const fs=require('fs'),path=require('path'),pak=require('./pak.js'),lsf=require('./lsf.js');
+exports.findGame=()=>{const roots=[process.env['ProgramFiles(x86)']+'/Steam'],v=roots[0]+'/steamapps/libraryfolders.vdf';
+  if(fs.existsSync(v))for(const m of fs.readFileSync(v,'utf8').matchAll(/"path"\s+"([^"]+)"/g))roots.push(m[1].replace(/\\\\/g,'/'));
+  return roots.map(r=>r+'/steamapps/common/Baldurs Gate 3/Data').find(d=>fs.existsSync(d+'/Shared.pak'))};
+const attrs=s=>{const o={};for(const m of s.matchAll(/<attribute\s+([^>]*?)\/?>/g)){const g=k=>(m[1].match(new RegExp('\\b'+k+'="([^"]*)"'))||[])[1];o[g('id')]=g('handle')||g('value')}return o};
+const nodes=(x,id)=>{const r=[],re=new RegExp('<node id="'+id+'"[^>]*>([\\s\\S]*?)(?=<children>|</node>)','g');for(const m of x.matchAll(re))r.push(attrs(m[1]));return r};
+// What the game needs from an item's template to create one: settings, use actions and scripts
+const SCRIPTS=new Set(['a557ab71-77f3-4b0c-8174-f605e51c90c7','3250732e-6269-4ebb-b9dd-556c237f687d']);
+const XF=['CanBePickedUp','CanBeImprovisedWeapon','StoryItem','CanShootThrough','WalkThrough','ShootThroughType','InventoryType','Scale','maxStackAmount','IsInspector','CanJoinCombat','CanFight','Key','Unimportant'];
+const extra=(d,x,v)=>{const o={};for(const k of XF)if(x.a[k])o[k]=v(k);const kids=(n,f)=>n.kids.map(k=>d.nodes[k]).map(f);
+  for(const c of kids(x,k=>k)){if(c.name==='OnUsePeaceActions')o.act=kids(c,a=>{const t=kids(a,k=>k).find(k=>k.name==='Attributes');return[lsf.val(d,a.a.ActionType),t&&t.a.SkillID?lsf.val(d,t.a.SkillID):'']});
+    if(c.name==='Scripts')o.scr=kids(c,a=>[lsf.val(d,a.a.UUID),Object.fromEntries(a.kids.flatMap(k=>kids(d.nodes[k],p=>[lsf.val(d,p.a.MapKey),lsf.val(d,p.a.Value)])))])}return o};
+exports.build=(dir,own)=>{
+  // Patch paks are found by name so later hotfixes are picked up too; load order = patch number
+  const num=f=>+(f.match(/HotFix(\d+)/)||[0,0])[1],patches=fs.readdirSync(dir).filter(f=>/^Patch\d+.*\.pak$/i.test(f)&&!/_\d+\.pak$/.test(f)).sort((a,b)=>num(a)-num(b)).map(f=>f.slice(0,-4));
+  const text=new Map(),over=new Map(),T=new Map(),S=new Map(),classes={},resources={},feats={},quests={},goals={},looks={},origins={},races={},bgs={},gods={},featRules={},wayp={},trig={},marks={},places={},maps=[],mapFile={},spot=new Map(),flags={},prog=new Map(),lists={skills:{},spells:{},passives:{}};
+  const loca=(b,text)=>{const n=b.readUInt32LE(4);let o=b.readUInt32LE(8);for(let i=0;i<n;i++){const p=12+i*70,l=b.readUInt32LE(p+66);text.set(b.toString('latin1',p,b.indexOf(0,p)),b.toString('utf8',o,o+l-1));o+=l}};
+  const open=(f,fn)=>{if(!fs.existsSync(dir+'/'+f+'.pak'))return;const p=pak.open(dir+'/'+f+'.pak');try{fn(p)}finally{p.close()}};
+  // Where something placed in the world stands
+  const stand=(d,x)=>{const t=x.kids.map(k=>d.nodes[k]).find(k=>k.name==='Transform'&&k.a.Position),r=t&&d.raw(t.a.Position);if(r)spot.set(lsf.val(d,x.a.MapKey),[0,4,8].map(o=>r.readFloatLE(o)))};
+  const locas=p=>{for(const n of p.files.keys())if(/Localization\/English\/.*\.loca$/i.test(n))loca(p.read(n),text);else if(own&&OWN.test(n))loca(p.read(n),over)},
+    // Another language lies on top of the English one, so a text it lacks is still there. Left out: other wordings for the speaker's gender
+    OWN=own&&new RegExp('Localization/'+own.folder+'/(?!.*_to_)[^/]*\\.loca$','i');
+  open('Localization/English',locas);for(const f of own?own.paks:[])open(f,locas);
+  for(const f of ['Shared','Gustav','GustavX',...patches])open(f,p=>{
+    locas(p);
+    for(const n of p.files.keys()){
+      if(/RootTemplates\/.*\.lsf$/.test(n)||/Mods\/Gustav[^/]*\/(Globals|Levels)\/.*\/(Characters|Items)\/_merged\.lsf$/.test(n)){let d;try{d=lsf.parse(p.read(n))}catch{continue}
+        for(const x of d.nodes)if(x.name==='GameObjects'&&x.a.MapKey){const v=k=>lsf.val(d,x.a[k]);if(n.startsWith('Mods/'))stand(d,x);T.set(v('MapKey'),{t:v('Type'),n:v('Name'),d:v('DisplayName'),s:v('Stats'),e:v('Description'),i:v('Icon'),l:n.startsWith('Mods/')?1:0,p:v('ParentTemplateId')||v('TemplateName'),x:v('Type')==='item'?extra(d,x,v):null})}}
+      else if(/Stats\/Generated\/Data\/.*\.txt$/.test(n)){let c;for(const l of p.read(n).toString('utf8').split(/\r?\n/)){const m=l.match(/^(new entry|type|using) "([^"]*)"/)||l.match(/^(data) "([^"]*)" "([^"]*)"/);if(!m)continue;
+        if(m[1]==='new entry'){c={name:m[2],data:{}};const o=S.get(m[2]);if(o)Object.assign(c,{data:o.data,using:o.using,type:o.type});S.set(m[2],c)}else if(m[1]==='type')c.type=m[2];else if(m[1]==='using'){if(m[2]!==c.name)c.using=m[2]}else c.data[m[2]]=m[3]}}
+      else if(/\/ClassDescriptions\.lsx$/.test(n))for(const a of nodes(p.read(n).toString(),'ClassDescription'))classes[a.UUID]={n:a.Name,d:a.DisplayName,p:a.ParentGuid,t:a.ProgressionTableUUID,e:a.Description};
+      else if(/\/ActionResourceDefinitions\.lsx$/.test(n))for(const a of nodes(p.read(n).toString(),'ActionResourceDefinition'))resources[a.UUID]={n:a.Name,d:a.DisplayName};
+      else if(/\/FeatDescriptions\.lsx$/.test(n))for(const a of nodes(p.read(n).toString(),'FeatDescription'))feats[a.FeatId]={n:a.ExactMatch,d:a.DisplayName};
+      else if(/\/Feats\/Feats\.lsx$/.test(n))for(const a of nodes(p.read(n).toString(),'Feat'))featRules[a.UUID]={sel:a.Selectors||'',pas:a.PassivesAdded||'',req:a.Requirements||'',multi:a.CanBeTakenMultipleTimes==='true'};
+      else if(/\/Progressions\.lsx$/.test(n))for(const a of nodes(p.read(n).toString(),'Progression'))prog.set(a.UUID,[a.TableUUID,+a.Level,a.IsMulticlass==='true'?1:0,a.Boosts||'',a.PassivesAdded||'',a.PassivesRemoved||'']);
+      else if(/\/Races\.lsx$/.test(n))for(const a of nodes(p.read(n).toString(),'Race'))races[a.UUID]={n:a.Name,d:a.DisplayName,p:a.ParentGuid,t:a.ProgressionTableUUID,e:a.Description};
+      else if(/\/Backgrounds\.lsx$/.test(n))for(const a of nodes(p.read(n).toString(),'Background'))bgs[a.UUID]={d:a.DisplayName,p:a.Passives||'',e:a.Description};
+      else if(/\/Gods\.lsx$/.test(n))for(const a of nodes(p.read(n).toString(),'God'))gods[a.UUID]={n:a.Name,d:a.DisplayName,e:a.Description};
+      else if(/\/(CharacterCreation(HairColor|EyeColor|SkinColor|AppearanceVisual|SharedVisual|AppearanceMaterial)|Voice)s\.lsx$/.test(n)){const K=n.match(/([A-Za-z]+)s\.lsx$/)[1];for(const a of nodes(p.read(n).toString(),K))looks[a.UUID]=[a.DisplayName,a.SlotName||a.MaterialType||'',(a.UIColor||'').replace(/^#..(?=.{6}$)/,'#'),[K.replace('CharacterCreation',''),a.SlotName||a.MaterialType||'',a.RaceUUID,a.BodyType,a.BodyShape,a.RootTemplate,a.TableUUID].map(x=>x||'').join('|')]}
+      // Waypoints come from the story script, their level and position from the trigger you arrive at
+      else if(/Goals\/_Gustav_Waypoints.*\.txt$/.test(n))for(const m of p.read(n).toString().matchAll(/^DB_WaypointInfo\("([^"]+)",\s*"([^"]+)",\s*(?:\(ITEM\))?\w+?_([0-9a-f-]{36}),\s*(?:\(TRIGGER\))?\w+?_([0-9a-f-]{36})\)/gm))wayp[m[2]]=m[4];
+      else if(/Globals\/.*\/Triggers\/_merged\.lsf$/.test(n)){let d;try{d=lsf.parse(p.read(n))}catch{continue}for(const x of d.nodes)if(x.name==='GameObjects'&&x.a.MapKey){stand(d,x);const k=lsf.val(d,x.a.MapKey);trig[k]=[x.a.LevelName?lsf.val(d,x.a.LevelName):n.split('/')[3],spot.get(k)||null]}}
+      // Region maps: which picture, and the piece of the world it covers (centre and size). Houses and floors have their own small ones
+      else if(/Levels\/[A-Z]{3}_(Main_A|Avernus_C)\/WorldMap\/.*\.lsf$/.test(n)){let d;try{d=lsf.parse(p.read(n))}catch{continue}for(const x of d.nodes)if(x.a.WorldX&&x.a.TextureFilePath){const v=k=>lsf.val(d,x.a[k]);if(!v('BuildingUUID')&&v('WorldWidth')>250&&v('TextureFilePath').length===36)maps.push([n.split('Levels/')[1].split('/')[0],v('TextureFilePath'),v('WorldX'),v('WorldZ'),v('WorldWidth'),v('WorldHeight')])}}
+      else if(/_Minimaps\/_merged\.lsf$/.test(n)){let d;try{d=lsf.parse(p.read(n))}catch{continue}for(const x of d.nodes)if(x.a.GTexFileName&&x.a.ID)mapFile[lsf.val(d,x.a.ID)]=lsf.val(d,x.a.GTexFileName)}
+      else if(/Mods\/Gustav[^/]*\/Levels\/.*\/Triggers\/_merged\.lsf$/.test(n)){let d;try{d=lsf.parse(p.read(n))}catch{continue}for(const x of d.nodes)if(x.name==='GameObjects'&&x.a.MapKey)stand(d,x)}
+      else if(/Journal\/Markers\/.*\.lsx$/.test(n)){for(const a of nodes(p.read(n).toString(),'Marker'))if(a.MarkerIcon==='LocationMarker'&&a.MarkerID)marks[a.MarkerID]=a}
+      else if(/\/Flags\/[^/]*\.lsf$/.test(n)){let d;try{d=lsf.parse(p.read(n))}catch{continue}for(const x of d.nodes)if(x.a.UUID&&x.a.Name){const f=lsf.val(d,x.a.Name),e=x.a.Description?lsf.val(d,x.a.Description):'';flags[lsf.val(d,x.a.UUID)]=e&&e!==f+'description'?[f,e.trim()]:[f]}}
+      else if(/Mods\/Gustav[^/]*\/Localization\/[^/]*\.lsf$/.test(n)){let d;try{d=lsf.parse(p.read(n))}catch{continue}for(const x of d.nodes)if(x.a.UUID&&x.a.Content){const k=lsf.val(d,x.a.UUID);if(/^WAYP_|_SUB/.test(k))places[k]=String(lsf.val(d,x.a.Content)).split(';')[0]}}
+      else if(/\/(Skill|Spell|Passive)Lists\.lsx$/.test(n)){const K=n.match(/(Skill|Spell|Passive)Lists/)[1];for(const a of nodes(p.read(n).toString(),K+'List'))lists[K.toLowerCase()+'s'][a.UUID]=(a[K+'s']||'').split(/[;,]/).map(x=>x.trim()).filter(Boolean)}
+      else if(/\/Origins\.lsx$/.test(n))for(const a of nodes(p.read(n).toString(),'Origin'))origins[a.UUID]={n:a.Name,d:a.DisplayName};
+      else if(/objective_prototypes\.lsx$/.test(n))for(const a of nodes(p.read(n).toString(),'Objective'))goals[a.ObjectiveID]=a.Description;
+      else if(/quest_prototypes\.lsx$/.test(n)){let q;for(const m of p.read(n).toString().matchAll(/<node id="(Quest|QuestStep)"[^>]*>([\s\S]*?)(?=<children>|<\/node>)/g)){const a=attrs(m[2]);if(m[1]==='Quest'&&a.QuestID)q=quests[a.QuestID]={t:a.QuestTitle,s:{}};else if(q&&a.ID)q.s[a.ID]={d:a.Description,o:a.Objective,g:a.DialogFlagGUID,u:+a.UnlockDisable||0}}}
+    }});
+  const get=k=>over.get(k)||text.get(k),tx=h=>h&&get(h.split(';')[0])||'',up=(k,g)=>{for(let i=0,t=T.get(k);t&&i<20;i++,t=T.get(t.p))if(t[g])return t[g]},st=(n,k)=>{for(let i=0,s=S.get(n);s&&i<20;i++,s=S.get(s.using))if(s.data[k]!==undefined)return s.data[k]},ty=n=>{for(let i=0,s=S.get(n);s&&i<20;i++,s=S.get(s.using))if(s.type)return s.type};
+  const out={items:{},chars:{},spells:{},classes:{},resources:{},feats:{},origins:{},quests:{}};
+  // A rules entry can name the template it belongs to. That entry then decides, not the one the template inherited,
+  // and a template named by several entries is several different items (id: template|entry)
+  const named=new Map(),rule=k=>{const s=up(k,'s'),o=named.get(k)||[];return T.get(k).l||!o.length||o.includes(s)?s:o[0]};for(const [n,s] of S)if(s.data.RootTemplate&&/^(Weapon|Armor|Object)$/.test(ty(n))){const r=s.data.RootTemplate;if(!named.has(r))named.set(r,[]);named.get(r).push(n)}
+  for(const [k,t] of T){const type=up(k,'t'),n=tx(up(k,'d'));if(type==='item'){const s=rule(k);if(!t.l)for(const v of named.get(k)||[])if(v!==s)out.items[k+'|'+v]=[n||t.n,v,ty(v)||'',st(v,'Slot')||'',st(v,'Rarity')||'',up(k,'i')||'',0];out.items[k]=[n||t.n,s||'',ty(s)||'',st(s,'Slot')||'',st(s,'Rarity')||'',up(k,'i')||'',t.l]}else if(type==='character')out.chars[k]=[n||t.n,t.n,up(k,'i')||'',t.l]}
+  // Items that can be carried. r marks the variant the game's own rules point to; b says why one cannot be added
+  const upx=(k,g)=>{for(let i=0,t=T.get(k);t&&i<20;i++,t=T.get(t.p))if(t.x&&t.x[g]!==undefined)return t.x[g]},anc=(k,n)=>{for(let i=0,t=T.get(k);t&&i<20;i++,t=T.get(t.p))if(t.n===n)return true;return false},num1=v=>+v||0;out.make={};
+  for(const [k,t] of T){if(t.l||up(k,'t')!=='item'||upx(k,'CanBePickedUp')!==true)continue;for(const s of new Set([rule(k),...named.get(k)||[]])){const h=up(k,'d'),act=upx(k,'act')||[],scr=upx(k,'scr')||[],thr=upx(k,'ShootThroughType'),o={h:h?h.split(';')[0]:'',...(s!==rule(k)&&{t:k})};
+    const set=(f,v)=>{if(v)o[f]=v};set('max',Math.max(0,num1(upx(k,'maxStackAmount'))-1)&&num1(upx(k,'maxStackAmount')));set('use',act.length?1:0);/* a spell that opens a menu brings the spells in it */const sp=act.filter(a=>a[0]===12&&a[1]).flatMap(a=>[a[1],...(st(a[1],'ContainerSpells')||'').split(';').map(x=>x.trim()).filter(Boolean)]);
+    // [spell, what it demands (somatic 1, verbal 2, weapon 32, jump 4096), once per rest]
+    const cd=sp.map(x=>st(x,'Cooldown')||'None');if(sp.length)o.sp=sp.map((x,i)=>{const f=(st(x,'SpellFlags')||'').split(';');return[x,(f.includes('HasSomaticComponent')?1:0)|(f.includes('HasVerbalComponent')?2:0)|(st(x,'WeaponTypes')?32:0)|(f.includes('IsJump')?4096:0),cd[i]==='OncePerRest'?1:0]});
+    set('un',upx(k,'Unimportant')?1:0);/* these have Vitality in the rules, but the game never gives them hit points */set('hp',/^OBJ_(AutomatonPart|Crystal_PurpleFluorite)/.test(s)?0:Math.max(0,num1(st(s,'Vitality'))));set('r',st(s,'RootTemplate')===k?1:0);const key=upx(k,'Key');set('key',key&&key!=='EMPTY'?key:'');set('sup',Math.max(0,num1(st(s,'SupplyValue'))));const iu=st(s,'ItemUseType');set('uc',iu!=='None'?1:0);
+    set('st',upx(k,'StoryItem')?1:0);set('imp',upx(k,'CanBeImprovisedWeapon')?1:0);set('sht',upx(k,'CanShootThrough')?1:0);set('wlk',upx(k,'WalkThrough')?1:0);if(thr!==undefined&&thr!==6)o.thr=thr;const sc=upx(k,'Scale');if(sc!==undefined&&sc!==1)o.sc=sc;
+    const cf=(upx(k,'CanFight')?1:0)|(upx(k,'CanJoinCombat')===false?0:2)|(upx(k,'IsInspector')===false?0:16);if(cf!==18)o.cf=cf;if(scr.length)o.scr=scr.map(x=>x[0]);const pr=Object.assign({},...scr.map(x=>x[1]));if(scr.length)o.par=pr;
+    const b=!h||!up(k,'i')||!S.has(s)||/^REF_/.test(s)?'has no name, icon or rules in the game files':upx(k,'InventoryType')!==undefined||anc(k,'BASE_CONT')?'is a container with contents of its own':scr.length&&!(scr.length===1&&SCRIPTS.has(scr[0][0]))?'is driven by its own game script':anc(k,'BASE_LOOT_Throwable')&&!scr.length?'has its own explosion':sp.some((x,i)=>!S.has(x)||!/^(None|OncePerRest)$/.test(cd[i]))?'has a spell with rules that are not mapped yet':'';set('b',b);out.make[o.t?k+'|'+s:k]=o}}
+  for(const [k,s] of S)if(ty(k)==='SpellData')out.spells[k]=[tx(st(k,'DisplayName'))||k,+st(k,'Level')||0,st(k,'SpellSchool')||'',st(k,'Icon')||''];
+  for(const [g,o] of [['classes',classes],['resources',resources],['feats',feats],['origins',origins]])for(const k in o)out[g][k]=[tx(o[k].d)||o[k].n||k,o[k].n||'',o[k].p||''];
+  out.goals={};for(const k in goals){const t=tx(goals[k]);if(t)out.goals[k]=t}for(const k in quests)out.quests[k]=[tx(quests[k].t)||k,Object.fromEntries(Object.entries(quests[k].s).map(([i,h])=>[i,[tx(h.d),h.o||'',h.g||'',h.u]]))];
+  const plain=x=>x.replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,'').trim(),par=x=>x.replace(/^(DealDamage|RegainHitPoints|GainTemporaryHitPoints|Distance|LevelMapValue)\((.*)\)$/,(_,f,a)=>f==='Distance'?a+' m':a.replace(/,\s*/g,' ')).replace(/LevelMapValue\((\w+)\)/g,'$1'),desc=(k,h)=>{const ps=(st(k,'DescriptionParams')||'').split(';');return plain(tx(h||st(k,'Description'))).replace(/\[(\d+)\]/g,(m,i)=>ps[i-1]?par(ps[i-1]):m)};
+  const IF=['Damage','Damage Type','VersatileDamage','WeaponRange','Weapon Properties','Weapon Group','Proficiency Group','ArmorClass','ArmorType','Ability Modifier Cap','Armor Class Ability','Boosts','DefaultBoosts','BoostsOnEquipMainHand','BoostsOnEquipOffHand','PassivesOnEquip','PassivesMainHand','PassivesOffHand','StatusOnEquip','Weight','Shield'];
+  Object.assign(out,{stats:{},passives:{},prog:{},races:{},bgs:{},gods:{},featRules,lists,spellInfo:{},itemText:{}});
+  const used=new Set([...S.keys()].filter(k=>/^(Weapon|Armor|Object)$/.test(ty(k))));for(const [k,v] of Object.entries(out.items)){if(v[1])used.add(v[1]);const e=up(k.split('|')[0],'e');if(e&&!v[6]){const t=plain(tx(e));if(t)out.itemText[k]=t}}
+  for(const k of used){const o={};for(const f of IF){const v=st(k,f);if(v&&v!=='None')o[f]=v}out.stats[k]=o}
+  for(const k of S.keys())if(ty(k)==='PassiveData')out.passives[k]=[tx(st(k,'DisplayName')),desc(k),st(k,'Icon')||'',st(k,'Boosts')||'',/IsHidden/.test(st(k,'Properties')||'')?1:0];
+  for(const k in out.spells){const o={};for(const f of ['UseCosts','TargetRadius','Range','AreaRadius','TooltipDamageList','SpellSaveDC','Cooldown','SpellFlags']){const v=st(k,f);if(v)o[f]=f==='TooltipDamageList'?v.split(';').map(par).join(', '):v}const t=desc(k);if(t)o.text=t;out.spellInfo[k]=o}
+  for(const [t,...v] of prog.values())(out.prog[t]=out.prog[t]||[]).push(v);
+  for(const k in classes){out.classes[k][3]=classes[k].t||'';out.classes[k][4]=plain(tx(classes[k].e))}out.looks={};for(const k in looks)out.looks[k]=[tx(looks[k][0]),looks[k][1],looks[k][2],looks[k][3]];
+  out.waypoints={};for(const k in wayp){const t=trig[wayp[k]];if(t)out.waypoints[k]=[(get(places[k])||k).trim(),wayp[k],t[0],t[1]]}
+  out.places={};for(const k in marks)out.places[k]=[(get(marks[k].DisplayText)||k).trim(),marks[k].MarkerLevel,spot.get(marks[k].MarkerTargetObjectUUID)||null];
+  out.maps=[...new Map(maps.filter(m=>mapFile[m[1]]).map(m=>[m[1],m])).values()].map(([l,id,...w])=>[l,mapFile[id],...w]);
+  out.areas={};for(const k in places)if(!k.startsWith('WAYP_'))out.areas[k]=get(places[k])||'';out.flags=flags;
+  for(const k in races)out.races[k]=[tx(races[k].d)||races[k].n||k,races[k].n||'',races[k].p||'',races[k].t||'',plain(tx(races[k].e))];for(const k in bgs)out.bgs[k]=[tx(bgs[k].d)||k,bgs[k].p,plain(tx(bgs[k].e))];for(const k in gods)out.gods[k]=[tx(gods[k].d)||gods[k].n||k,gods[k].n||'',plain(tx(gods[k].e))];
+  return out};
+// The game keeps a language in Localization/<Name>.pak or Localization/<Name>/, beside big files with voices
+exports.language=(dir,folders)=>{const root=path.join(dir,'Localization');if(!fs.existsSync(root))return null;const all=fs.readdirSync(root,{recursive:true}).map(f=>f.replace(/\\/g,'/')).filter(f=>/\.pak$/i.test(f)&&!/voice|anim/i.test(f));
+  for(const folder of folders){const paks=all.filter(f=>new RegExp('^'+folder+'(/|\\.pak$)','i').test(f)).sort().map(f=>'Localization/'+f.slice(0,-4));if(paks.length)return{folder,paks}}return null};
+exports.load=(cache,folders=[],dir=exports.findGame())=>{if(!dir)return null;const own=exports.language(dir,folders),key=fs.readdirSync(dir).filter(f=>/\.pak$/.test(f)).map(f=>f+fs.statSync(dir+'/'+f).size).join()+(own?own.paks.map(p=>p+fs.statSync(dir+'/'+p+'.pak').size).join():''),f=path.join(cache,own?'catalog-'+own.folder+'.json':'catalog.json');
+  try{const c=JSON.parse(fs.readFileSync(f));if(c.key===key&&c.v===10)return c.data}catch{}
+  const data=exports.build(dir,own);fs.mkdirSync(cache,{recursive:true});/* 18 MB each: only English and the language in use stay */if(own)for(const x of fs.readdirSync(cache))if(/^catalog-\w+\.json$/.test(x))fs.rmSync(path.join(cache,x));fs.writeFileSync(f,JSON.stringify({key,v:10,data}));return data};

@@ -1,0 +1,12 @@
+{
+  "name": "bg3-save-editor",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "A local save editor for Baldur's Gate 3 on Windows",
+  "engines": { "node": ">=22.15" },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test \"tests/*.test.js\""
+  }
+}
