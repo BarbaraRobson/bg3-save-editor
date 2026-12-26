@@ -14,7 +14,7 @@ const extra=(d,x,v)=>{const o={};for(const k of XF)if(x.a[k])o[k]=v(k);const kid
 exports.build=dir=>{
   // Patch paks are found by name so later hotfixes are picked up too; load order = patch number
   const num=f=>+(f.match(/HotFix(\d+)/)||[0,0])[1],patches=fs.readdirSync(dir).filter(f=>/^Patch\d+.*\.pak$/i.test(f)&&!/_\d+\.pak$/.test(f)).sort((a,b)=>num(a)-num(b)).map(f=>f.slice(0,-4));
-  const text=new Map(),T=new Map(),S=new Map(),classes={},resources={},feats={},quests={},looks={},origins={},races={},bgs={},gods={},featRules={},wayp={},trig={},marks={},places={},maps=[],mapFile={},spot=new Map(),flags={},prog=new Map(),lists={skills:{},spells:{},passives:{}};
+  const text=new Map(),T=new Map(),S=new Map(),classes={},resources={},feats={},quests={},goals={},looks={},origins={},races={},bgs={},gods={},featRules={},wayp={},trig={},marks={},places={},maps=[],mapFile={},spot=new Map(),flags={},prog=new Map(),lists={skills:{},spells:{},passives:{}};
   const loca=b=>{const n=b.readUInt32LE(4);let o=b.readUInt32LE(8);for(let i=0;i<n;i++){const p=12+i*70,l=b.readUInt32LE(p+66);text.set(b.toString('latin1',p,b.indexOf(0,p)),b.toString('utf8',o,o+l-1));o+=l}};
   const open=(f,fn)=>{if(!fs.existsSync(dir+'/'+f+'.pak'))return;const p=pak.open(dir+'/'+f+'.pak');try{fn(p)}finally{p.close()}};
   // Where something placed in the world stands
@@ -49,6 +49,7 @@ exports.build=dir=>{
       else if(/Mods\/Gustav[^/]*\/Localization\/[^/]*\.lsf$/.test(n)){let d;try{d=lsf.parse(p.read(n))}catch{continue}for(const x of d.nodes)if(x.a.UUID&&x.a.Content){const k=lsf.val(d,x.a.UUID);if(/^WAYP_|_SUB/.test(k))places[k]=String(lsf.val(d,x.a.Content)).split(';')[0]}}
       else if(/\/(Skill|Spell|Passive)Lists\.lsx$/.test(n)){const K=n.match(/(Skill|Spell|Passive)Lists/)[1];for(const a of nodes(p.read(n).toString(),K+'List'))lists[K.toLowerCase()+'s'][a.UUID]=(a[K+'s']||'').split(/[;,]/).map(x=>x.trim()).filter(Boolean)}
       else if(/\/Origins\.lsx$/.test(n))for(const a of nodes(p.read(n).toString(),'Origin'))origins[a.UUID]={n:a.Name,d:a.DisplayName};
+      else if(/objective_prototypes\.lsx$/.test(n))for(const a of nodes(p.read(n).toString(),'Objective'))goals[a.ObjectiveID]=a.Description;
       else if(/quest_prototypes\.lsx$/.test(n)){let q;for(const m of p.read(n).toString().matchAll(/<node id="(Quest|QuestStep)"[^>]*>([\s\S]*?)(?=<children>|<\/node>)/g)){const a=attrs(m[2]);if(m[1]==='Quest'&&a.QuestID)q=quests[a.QuestID]={t:a.QuestTitle,s:{}};else if(q&&a.ID)q.s[a.ID]={d:a.Description,o:a.Objective,g:a.DialogFlagGUID,u:+a.UnlockDisable||0}}}
     }});
   const tx=h=>h?text.get(h.split(';')[0])||'':'',up=(k,g)=>{for(let i=0,t=T.get(k);t&&i<20;i++,t=T.get(t.p))if(t[g])return t[g]},st=(n,k)=>{for(let i=0,s=S.get(n);s&&i<20;i++,s=S.get(s.using))if(s.data[k]!==undefined)return s.data[k]},ty=n=>{for(let i=0,s=S.get(n);s&&i<20;i++,s=S.get(s.using))if(s.type)return s.type};
@@ -69,7 +70,7 @@ exports.build=dir=>{
     const b=!h||!up(k,'i')||!S.has(s)||/^REF_/.test(s)?'has no name, icon or rules in the game files':upx(k,'InventoryType')!==undefined||anc(k,'BASE_CONT')?'is a container with contents of its own':scr.length&&!(scr.length===1&&SCRIPTS.has(scr[0][0]))?'is driven by its own game script':anc(k,'BASE_LOOT_Throwable')&&!scr.length?'has its own explosion':sp.some((x,i)=>!S.has(x)||!/^(None|OncePerRest)$/.test(cd[i]))?'has a spell with rules that are not mapped yet':'';set('b',b);out.make[o.t?k+'|'+s:k]=o}}
   for(const [k,s] of S)if(ty(k)==='SpellData')out.spells[k]=[tx(st(k,'DisplayName'))||k,+st(k,'Level')||0,st(k,'SpellSchool')||'',st(k,'Icon')||''];
   for(const [g,o] of [['classes',classes],['resources',resources],['feats',feats],['origins',origins]])for(const k in o)out[g][k]=[tx(o[k].d)||o[k].n||k,o[k].n||'',o[k].p||''];
-  for(const k in quests)out.quests[k]=[tx(quests[k].t)||k,Object.fromEntries(Object.entries(quests[k].s).map(([i,h])=>[i,[tx(h.d),h.o||'',h.g||'',h.u]]))];
+  out.goals={};for(const k in goals){const t=tx(goals[k]);if(t)out.goals[k]=t}for(const k in quests)out.quests[k]=[tx(quests[k].t)||k,Object.fromEntries(Object.entries(quests[k].s).map(([i,h])=>[i,[tx(h.d),h.o||'',h.g||'',h.u]]))];
   const plain=x=>x.replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,'').trim(),par=x=>x.replace(/^(DealDamage|RegainHitPoints|GainTemporaryHitPoints|Distance|LevelMapValue)\((.*)\)$/,(_,f,a)=>f==='Distance'?a+' m':a.replace(/,\s*/g,' ')).replace(/LevelMapValue\((\w+)\)/g,'$1'),desc=(k,h)=>{const ps=(st(k,'DescriptionParams')||'').split(';');return plain(tx(h||st(k,'Description'))).replace(/\[(\d+)\]/g,(m,i)=>ps[i-1]?par(ps[i-1]):m)};
   const IF=['Damage','Damage Type','VersatileDamage','WeaponRange','Weapon Properties','Weapon Group','Proficiency Group','ArmorClass','ArmorType','Ability Modifier Cap','Armor Class Ability','Boosts','DefaultBoosts','BoostsOnEquipMainHand','BoostsOnEquipOffHand','PassivesOnEquip','PassivesMainHand','PassivesOffHand','StatusOnEquip','Weight','Shield'];
   Object.assign(out,{stats:{},passives:{},prog:{},races:{},bgs:{},gods:{},featRules,lists,spellInfo:{},itemText:{}});
@@ -86,5 +87,5 @@ exports.build=dir=>{
   for(const k in races)out.races[k]=[tx(races[k].d)||races[k].n||k,races[k].n||'',races[k].p||'',races[k].t||'',plain(tx(races[k].e))];for(const k in bgs)out.bgs[k]=[tx(bgs[k].d)||k,bgs[k].p,plain(tx(bgs[k].e))];for(const k in gods)out.gods[k]=[tx(gods[k].d)||gods[k].n||k,gods[k].n||'',plain(tx(gods[k].e))];
   return out};
 exports.load=(cache,dir=exports.findGame())=>{if(!dir)return null;const key=fs.readdirSync(dir).filter(f=>/\.pak$/.test(f)).map(f=>f+fs.statSync(dir+'/'+f).size).join(),f=path.join(cache,'catalog.json');
-  try{const c=JSON.parse(fs.readFileSync(f));if(c.key===key&&c.v===9)return c.data}catch{}
-  const data=exports.build(dir);fs.mkdirSync(cache,{recursive:true});fs.writeFileSync(f,JSON.stringify({key,v:9,data}));return data};
+  try{const c=JSON.parse(fs.readFileSync(f));if(c.key===key&&c.v===10)return c.data}catch{}
+  const data=exports.build(dir);fs.mkdirSync(cache,{recursive:true});fs.writeFileSync(f,JSON.stringify({key,v:10,data}));return data};

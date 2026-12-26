@@ -12,7 +12,7 @@ const gpu=(()=>{const c=new OffscreenCanvas(4,4),g=c.getContext('webgl',{premult
 const pics=new Map(),pic=p=>{if(!pics.has(p))pics.set(p,(async()=>{const r=await fetch('/art/'+p.split('/').map(encodeURIComponent).join('/'));if(!r.ok||!gpu)throw Error('missing');return gpu(await r.arrayBuffer())})());return pics.get(p)};
 const seen=new IntersectionObserver(es=>{for(const x of es)if(x.isIntersecting){seen.unobserve(x.target);x.target._load()}},{rootMargin:'250px'});
 // Icons are decorative: the name is always written next to them or in the button's label. A missing icon keeps the initial letter.
-const art=(p,name,cls='')=>{const e=el('span',{class:'art '+cls,'aria-hidden':'true'},(name||'?').trim()[0]||'?');if(p){const put=s=>e.replaceChildren(el('img',{src:s,alt:''}));if(p.startsWith('save/'))put('/art/'+p+'?'+S.stamp);else{e._load=()=>pic(p).then(put,()=>{});seen.observe(e)}}return e};
+const art=(p,name,cls='')=>{const e=el('span',{class:'art '+cls,'aria-hidden':'true'}),none=()=>{e.classList.add('letter');e.textContent=(name||'?').trim()[0]||'?'};if(!p)none();else{const put=s=>e.replaceChildren(el('img',{src:s,alt:''}));if(p.startsWith('save/'))put('/art/'+p+'?'+S.stamp);else{e._load=()=>pic(p).then(put,none);seen.observe(e)}}return e};
 
 /* Frames, buttons and backgrounds become CSS variables (--folder-name). Without the game the plain colours in the style sheet remain. */
 const TEX=`CC/contentPane CC/summaryPane CC/tab_inactive_d CC/tab_inactive_h CC/selector_CC CC/selector_CC_h CC/decor_header CC/decorated_box CC/detailsBox_big CC/divider_levelUp CC/btn_namegroupBG_01

@@ -2,7 +2,7 @@
 
 A local save editor for Baldur's Gate 3 on Windows. It opens your saves, shows what is in them and writes your changes to a new save.
 
-> **Not proven in the game yet.** Every edited file is read back and checked before it is kept, but no edited save has been confirmed to load in Baldur's Gate 3. Keep your original saves, and try a normal save before an Honour Mode one.
+> **Partly proven in the game.** One save with a changed name and looks has been loaded and saved again by Baldur's Gate 3. Added items, removed items and moved characters have not been confirmed in the game yet. Every edited file is read back and checked before it is kept. Keep your original saves, and try a normal save before an Honour Mode one.
 
 ## What you need
 
@@ -38,11 +38,19 @@ An item can only be removed when nothing else in the save refers to it. Containe
 
 Story flags do not run the scripts that normally follow them, so changing one can leave a quest in a state the game never makes.
 
+## Finding your way
+
+- `Ctrl+K` finds characters, items, quests, waypoints and screens in the open save.
+- `Ctrl+click` chooses several items in the bag, to remove them or copy their IDs.
+- Star an item to keep it under Items & Search, next to the ones you added last.
+- Press `?` for all shortcuts and the settings.
+
 ## Your saves
 
 - A normal save is never overwritten. Your changes become a new save.
 - Honour Mode has a single slot, so that save is replaced. A backup is made first.
-- Backups, exports, item sets, looks and the name cache are in `Documents\BG3 Save Editor`.
+- Restoring a backup happens fully or not at all, and the current save is backed up first.
+- Backups, exports, item sets, looks, settings and the name cache are in `Documents\BG3 Save Editor`.
 - The app only listens on your own computer (127.0.0.1) and sends nothing to the internet.
 
 ## Tests
