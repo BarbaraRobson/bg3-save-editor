@@ -1,16 +1,18 @@
 # BG3 Save Editor
 
+[Español](.github/README-es.md) / [Français](.github/README-fr.md) / [Deutsch](.github/README-de.md) / [Italiano](.github/README-it.md) / [日本語](.github/README-ja.md) / [한국어](.github/README-ko.md) / [简体中文](.github/README-zh-Hans.md) / [繁體中文](.github/README-zh-Hant.md)
+
 A local save editor for Baldur's Gate 3 on Windows. It opens your saves, shows what is in them and writes your changes to a new save.
 
 > **Partly proven in the game.** One save with a changed name and looks has been loaded and saved again by Baldur's Gate 3. Added items, removed items and moved characters have not been confirmed in the game yet. Every edited file is read back and checked before it is kept. Keep your original saves, and try a normal save before an Honour Mode one.
 
 ## What you need
 
-- Windows with Microsoft Edge
+- Windows
 - [Node.js](https://nodejs.org) 22.15 or later
 - Baldur's Gate 3 installed through Steam
 
-There is nothing else to install. The app reads names, icons and fonts from your own copy of the game, so no game files are included here.
+There is nothing else to install. The app opens in its own window in Edge or Chrome, or as a tab in your usual browser if you have neither. The app reads names, icons and fonts from your own copy of the game, so no game files are included here.
 
 ## Start
 
