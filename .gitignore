@@ -1,0 +1,6 @@
+# Never commit saves or data read from the game
+*.lsv
+*.pak
+*.webp
+catalog.json
+node_modules/

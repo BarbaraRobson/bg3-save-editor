@@ -1,0 +1,3 @@
+const M=(1n<<64n)-1n;const c1=0x87c37b91114253d5n,c2=0x4cf5ad432745937fn,r=(x,k)=>((x<<k)|(x>>(64n-k)))&M,F=k=>{k^=k>>33n;k=k*0xff51afd7ed558ccdn&M;k^=k>>33n;k=k*0xc4ceb9fe1a85ec53n&M;return k^k>>33n};
+exports.hash=(d,seed=0xF0015EED5EEDF001n)=>{let a=seed,b=seed;const n=d.length>>4;for(let i=0;i<n;i++){let k=d.readBigUInt64LE(i*16),q=d.readBigUInt64LE(i*16+8);a^=r(k*c1&M,31n)*c2&M;a=((r(a,27n)+b&M)*5n+0x52dce729n)&M;b^=r(q*c2&M,33n)*c1&M;b=((r(b,31n)+a&M)*5n+0x38495ab5n)&M}
+const t=Buffer.alloc(16);d.copy(t,0,n*16);b^=r(t.readBigUInt64LE(8)*c2&M,33n)*c1&M;a^=r(t.readBigUInt64LE(0)*c1&M,31n)*c2&M;const L=BigInt(d.length);a^=L;b^=L;a=a+b&M;b=b+a&M;a=F(a);b=F(b);return a+b&M};
