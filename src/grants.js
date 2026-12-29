@@ -110,13 +110,15 @@ function pool(m, owner, resource) {
   const rows = m.range(p,64), b = m.b
   const hits = rows.filter(q => b.toString('hex',q,q+16) === resource)
   if (!hits.length) return null
-  check(hits.length === 1 && b.readBigUInt64LE(hits[0]+16) === 0n, 'ambiguous or levelled pool')
+  check(hits.length === 1 && b.readUInt32LE(hits[0]+16) === 0, 'ambiguous or levelled pool')
   const q = hits[0], details = m.range(q+48,112)
-  check(details.length === 1, 'unsupported resource breakdown')
-  const fields = [q+24,details[0]+16]
+  // Many scalar pools have no breakdown. If a detail exists it must
+  // mirror the main counters. Never create one or split a composite pool.
+  check(details.length <= 1, 'unsupported resource breakdown')
+  const fields = [q+24,...details.map(p => p+16)]
   const current = b.readDoubleLE(fields[0]), max = b.readDoubleLE(fields[0]+8)
   check([current,max].every(Number.isSafeInteger) && current >= 0 && current <= max &&
-    b.readDoubleLE(fields[1]) === current && b.readDoubleLE(fields[1]+8) === max,
+    fields.every(p => b.readDoubleLE(p) === current && b.readDoubleLE(p+8) === max),
     'inconsistent pool')
   return {p,q,fields,current,max,last:rows.at(-1) === q}
 }

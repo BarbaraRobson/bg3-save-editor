@@ -193,3 +193,28 @@ test('refuse a shared resource breakdown even if the totals match', () => {
   b.copy(b,z+48,a+48,a+64)
   assert.throws(() => G.moveResource(L.seal(b),move), /shared resource/)
 })
+
+test('ignore level padding and support absent or empty scalar breakdowns', () => {
+  const b = fixture({max:4,available:3}), m = L.parse(b)
+  const [a,z] = [...m.col('game.action_resources.v1.Component',16).values()].map(p => m.ref(p))
+  for (const q of [a,z]) b.writeUInt32LE(0x9caa0001,q+20)
+  b.fill(255,a+48,a+64)
+  b.writeBigUInt64LE(b.readBigUInt64LE(z+48),z+56)
+  const result = G.moveResource(L.seal(b),move)
+  assert.deepEqual(totals(result),[[[2,3]],[[3,5]]])
+  for (const q of [a,z]) {
+    assert.equal(result.readUInt32LE(q+20),0x9caa0001)
+    assert.deepEqual(result.subarray(q+48,q+64),b.subarray(q+48,q+64))
+  }
+  b.writeUInt32LE(1,a+16)
+  assert.throws(() => G.moveResource(L.seal(b),move), /levelled/)
+})
+
+test('keep rejecting non-mirroring and composite breakdowns', () => {
+  const b = fixture(), m = L.parse(b)
+  const q = m.ref(m.col('game.action_resources.v1.Component',16).get(0))
+  b.writeDoubleLE(0,m.ref(q+48)+16)
+  assert.throws(() => G.moveResource(L.seal(b),move), /inconsistent pool/)
+  b.writeBigUInt64LE(b.readBigUInt64LE(q+48)+224n,q+56)
+  assert.throws(() => G.moveResource(L.seal(b),move), /unsupported resource breakdown/)
+})
