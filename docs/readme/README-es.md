@@ -53,6 +53,8 @@ El primer inicio tarda unos segundos más, porque la aplicación lee los nombres
 | Conjuntos y aspectos | Guardar una lista de objetos o un aspecto y usarlo en cualquier partida |
 | Acciones rápidas | Descanso para todos, la misma experiencia para el grupo, desbloquear todos los puntos de ruta |
 | Mundo | Ver los mapas de las regiones, desbloquear puntos de ruta, revelar lugares, marcas de la historia, días transcurridos, aprobación de los compañeros y entradas del diario |
+| Logro de Táctico | Hacer que la partida cuente como Táctico desde el principio. La dificultad se cambia en el propio juego. Aún sin confirmar en el juego |
+| Modos de dificultad | Recorre los cinco modos con las imágenes y reglas del propio juego y mira en cuál está la partida. Solo lectura |
 
 La raza, la clase, la subclase y la región solo se muestran. El juego las guarda en muchos sitios que deben coincidir, y aún no se sabe cómo cambiarlos todos de forma segura.
 

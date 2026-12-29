@@ -53,6 +53,8 @@ Le premier démarrage prend quelques secondes de plus, car l'application lit les
 | Ensembles et apparences | Enregistrer une liste d'objets ou une apparence et l'utiliser dans n'importe quelle sauvegarde |
 | Actions rapides | Repos pour tous, même expérience pour tout le groupe, déverrouillage de tous les points de passage |
 | Monde | Voir les cartes des régions, déverrouiller des points de passage, révéler des lieux, indicateurs d'histoire, jours écoulés, approbation des compagnons, entrées du journal |
+| Succès Tacticien | Faire compter la partie comme Tacticien depuis le début. La difficulté se change dans le jeu. Pas encore confirmé en jeu |
+| Modes de difficulté | Parcourir les cinq modes avec les images et les règles du jeu, et voir celui de la sauvegarde. Consultation seule |
 
 La race, la classe, la sous-classe et la région sont seulement affichées. Le jeu les enregistre à de nombreux endroits qui doivent concorder, et on ne sait pas encore comment tous les modifier sans risque.
 

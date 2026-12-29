@@ -834,5 +834,22 @@
 "Warhammers": "Kriegshämmer",
 "Warpicks": "Kriegspicken",
 "History": "Geschichte",
-"Requires": "Benötigt"
+"Requires": "Benötigt",
+"Tactician Achievement": "Taktiker-Erfolg",
+"Count as Tactician from the start": "Als Taktiker von Anfang an zählen",
+"This save is not on Tactician now. Change that in the game's own options, because the enemies have to change too.": "Dieser Spielstand ist gerade nicht auf Taktiker. Ändere das in den Optionen des Spiels, denn auch die Gegner müssen sich ändern.",
+"This save is marked as modded, so the game may not give any achievements.": "Dieser Spielstand ist als gemoddet markiert, daher vergibt das Spiel vielleicht keine Erfolge.",
+"The game gives the achievement when you finish the story on Tactician, but only if you started on it and never went lower. This makes it count that way. Lower the difficulty later and the game takes it away again.": "Das Spiel vergibt den Erfolg, wenn du die Geschichte auf Taktiker beendest, aber nur, wenn du so begonnen und nie heruntergestellt hast. Damit zählt es so. Stellst du die Schwierigkeit später herunter, nimmt das Spiel es wieder weg.",
+"No one has finished the game with this yet, so keep the original save.": "Noch hat niemand das Spiel damit beendet. Behalte deshalb den ursprünglichen Spielstand.",
+"Already counts as Tactician": "Zählt bereits als Taktiker",
+"Will count as Tactician once you save": "Zählt als Taktiker, sobald du speicherst",
+"Difficulty Modes": "Schwierigkeitsmodi",
+"Previous mode": "Vorheriger Modus",
+"Next mode": "Nächster Modus",
+"This save is on this mode": "Dieser Spielstand ist in diesem Modus",
+"Has its own achievement. This page can make the save count for it.": "Hat eine eigene Errungenschaft. Auf dieser Seite kannst du den Spielstand dafür zählen lassen.",
+"Has its own achievement, but it cannot be switched on here. Honour Mode has to be chosen when a new game starts.": "Hat eine eigene Errungenschaft, die sich hier aber nicht einschalten lässt. Der Ehrenmodus muss beim Start eines neuen Spiels gewählt werden.",
+"This mode has no achievement of its own.": "Dieser Modus hat keine eigene Errungenschaft.",
+"You set every rule yourself in the game.": "Du legst jede Regel selbst im Spiel fest.",
+"has starting effects the app cannot create": "hat Starteffekte, die die App nicht erstellen kann"
 }

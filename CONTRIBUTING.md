@@ -13,7 +13,7 @@ There are no dependencies and no build step.
 | Folder | What is in it |
 |---|---|
 | `src/server.js` | The local server and its API |
-| `src/model.js`, `world.js`, `items.js`, `remove.js` | Read a save and write the changes |
+| `src/model.js`, `world.js`, `items.js`, `remove.js`, `story.js` | Read a save and write the changes |
 | `src/pak.js`, `lsf.js`, `lsmf.js`, `graph.js` | The game's file formats |
 | `src/catalog.js`, `describe.js`, `assets.js`, `maps.js` | Names, texts, icons and maps from the installed game |
 | `src/ui/` | The page, in plain JavaScript and CSS |

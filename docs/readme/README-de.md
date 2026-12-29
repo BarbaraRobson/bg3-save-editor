@@ -53,6 +53,8 @@ Der erste Start dauert ein paar Sekunden länger, weil die App die Namen aus den
 | Sets und Aussehen | Eine Gegenstandsliste oder ein Aussehen speichern und in jedem Spielstand verwenden |
 | Schnellaktionen | Rast für alle, gleiche Erfahrung für die Gruppe, alle Wegpunkte freischalten |
 | Welt | Regionskarten ansehen, Wegpunkte freischalten, Orte aufdecken, Story-Flags, vergangene Tage, Zustimmung der Gefährten, Tagebucheinträge |
+| Taktiker-Erfolg | Den Durchgang als Taktiker von Anfang an zählen lassen. Die Schwierigkeit selbst änderst du im Spiel. Noch nicht im Spiel bestätigt |
+| Schwierigkeitsmodi | Alle fünf Modi mit den Bildern und Regeln des Spiels durchblättern und sehen, welcher im Spielstand aktiv ist. Nur Ansicht |
 
 Volk, Klasse, Unterklasse und Region werden nur angezeigt. Das Spiel speichert sie an vielen Stellen, die übereinstimmen müssen, und noch ist nicht bekannt, wie man alle sicher ändert.
 

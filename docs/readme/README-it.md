@@ -53,6 +53,8 @@ Il primo avvio richiede qualche secondo in più, perché l'app legge i nomi dai 
 | Set e aspetti | Salvare un elenco di oggetti o un aspetto e usarlo in qualsiasi salvataggio |
 | Azioni rapide | Riposo per tutti, stessa esperienza per il gruppo, sblocco di tutti i punti di viaggio |
 | Mondo | Vedere le mappe delle regioni, sbloccare punti di viaggio, rivelare luoghi, indicatori della storia, giorni trascorsi, approvazione dei compagni, voci del diario |
+| Obiettivo Tattico | Far contare la partita come Tattico dall'inizio. La difficoltà si cambia nel gioco. Non ancora confermato nel gioco |
+| Modalità di difficoltà | Sfoglia le cinque modalità con immagini e regole del gioco e vedi quella del salvataggio. Sola visualizzazione |
 
 Razza, classe, sottoclasse e regione sono solo mostrate. Il gioco le salva in molti punti che devono coincidere, e non si sa ancora come modificarli tutti in sicurezza.
 

@@ -834,5 +834,22 @@
 "Warhammers": "Martelli da guerra",
 "Warpicks": "Picconi da guerra",
 "History": "Storia",
-"Requires": "Richiede"
+"Requires": "Richiede",
+"Tactician Achievement": "Obiettivo Tattico",
+"Count as Tactician from the start": "Conta come Tattico dall'inizio",
+"This save is not on Tactician now. Change that in the game's own options, because the enemies have to change too.": "Questo salvataggio ora non è su Tattico. Cambialo nelle opzioni del gioco, perché devono cambiare anche i nemici.",
+"This save is marked as modded, so the game may not give any achievements.": "Questo salvataggio è contrassegnato come moddato, quindi il gioco potrebbe non dare obiettivi.",
+"The game gives the achievement when you finish the story on Tactician, but only if you started on it and never went lower. This makes it count that way. Lower the difficulty later and the game takes it away again.": "Il gioco dà l'obiettivo quando finisci la storia su Tattico, ma solo se hai iniziato così e non hai mai abbassato la difficoltà. Questo fa sì che conti in quel modo. Se abbassi la difficoltà più avanti, il gioco lo toglie di nuovo.",
+"No one has finished the game with this yet, so keep the original save.": "Nessuno ha ancora finito il gioco con questo, quindi conserva il salvataggio originale.",
+"Already counts as Tactician": "Conta già come Tattico",
+"Will count as Tactician once you save": "Conterà come Tattico dopo il salvataggio",
+"Difficulty Modes": "Modalità di difficoltà",
+"Previous mode": "Modalità precedente",
+"Next mode": "Modalità successiva",
+"This save is on this mode": "Questo salvataggio è in questa modalità",
+"Has its own achievement. This page can make the save count for it.": "Ha un proprio obiettivo. In questa pagina puoi far contare il salvataggio.",
+"Has its own achievement, but it cannot be switched on here. Honour Mode has to be chosen when a new game starts.": "Ha un proprio obiettivo, ma non si può attivare qui. La modalità Onore va scelta quando si inizia una nuova partita.",
+"This mode has no achievement of its own.": "Questa modalità non ha un proprio obiettivo.",
+"You set every rule yourself in the game.": "Decidi tu ogni regola nel gioco.",
+"has starting effects the app cannot create": "ha effetti iniziali che l'app non può creare"
 }

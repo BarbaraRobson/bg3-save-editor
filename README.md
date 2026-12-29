@@ -92,6 +92,8 @@ Each change is listed next to the original value. Undo a single one, or go back 
 | Item sets and looks | Save a list of items or a look, and use it in any save |
 | Quick actions | Rest everyone, give the party the same experience, unlock all waypoints |
 | World | Waypoints, places, story flags, days passed, companion approval, journal entries |
+| Tactician achievement | Make a playthrough count as Tactician from the start. The difficulty itself is changed in the game. Not proven in the game yet |
+| Difficulty modes | Browse all five modes with the game's own pictures and rules, and see which one the save is on. View only |
 
 <details>
 <summary><b>What it cannot do, and why</b></summary>

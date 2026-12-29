@@ -834,5 +834,22 @@
 "Warhammers": "戰錘",
 "Warpicks": "戰鎬",
 "History": "歷史",
-"Requires": "需要"
+"Requires": "需要",
+"Tactician Achievement": "戰術家成就",
+"Count as Tactician from the start": "視為從一開始就是戰術家難度",
+"This save is not on Tactician now. Change that in the game's own options, because the enemies have to change too.": "此存檔目前不是戰術家難度。敵人也需要隨之改變，因此請在遊戲內建的選項中變更。",
+"This save is marked as modded, so the game may not give any achievements.": "此存檔被標記為使用過模組，因此遊戲可能不會給予任何成就。",
+"The game gives the achievement when you finish the story on Tactician, but only if you started on it and never went lower. This makes it count that way. Lower the difficulty later and the game takes it away again.": "只有從一開始就選擇戰術家難度、從未降低難度並完成劇情，遊戲才會給予該成就。此選項會讓存檔按這種情況計算。如果之後降低難度，遊戲會再次取消。",
+"No one has finished the game with this yet, so keep the original save.": "還沒有人用此功能通關，因此請保留原始存檔。",
+"Already counts as Tactician": "已視為戰術家難度",
+"Will count as Tactician once you save": "儲存後將視為戰術家難度",
+"Difficulty Modes": "難度模式",
+"Previous mode": "上一個模式",
+"Next mode": "下一個模式",
+"This save is on this mode": "此存檔目前為該模式",
+"Has its own achievement. This page can make the save count for it.": "有專屬成就。你可以在此頁面讓存檔符合條件。",
+"Has its own achievement, but it cannot be switched on here. Honour Mode has to be chosen when a new game starts.": "有專屬成就，但無法在這裡開啟。榮譽模式必須在開始新遊戲時選擇。",
+"This mode has no achievement of its own.": "此模式沒有專屬成就。",
+"You set every rule yourself in the game.": "所有規則由你在遊戲中自行設定。",
+"has starting effects the app cannot create": "帶有應用程式無法建立的初始效果"
 }

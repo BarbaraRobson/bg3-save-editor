@@ -834,5 +834,22 @@
 "Warhammers": "ウォーハンマー",
 "Warpicks": "ウォーピック",
 "History": "歴史",
-"Requires": "必要"
+"Requires": "必要",
+"Tactician Achievement": "タクティシャンの実績",
+"Count as Tactician from the start": "最初からタクティシャンだったことにする",
+"This save is not on Tactician now. Change that in the game's own options, because the enemies have to change too.": "このセーブデータは現在タクティシャンではありません。敵も変わる必要があるため、難易度はゲーム内のオプションで変更してください。",
+"This save is marked as modded, so the game may not give any achievements.": "このセーブデータは MOD 使用と記録されているため、実績が解除されない可能性があります。",
+"The game gives the achievement when you finish the story on Tactician, but only if you started on it and never went lower. This makes it count that way. Lower the difficulty later and the game takes it away again.": "この実績は、最初からタクティシャンで始め、一度も難易度を下げずに物語を終えたときにだけ解除されます。これをオンにすると、その条件を満たした扱いになります。後で難易度を下げると、ゲームが取り消します。",
+"No one has finished the game with this yet, so keep the original save.": "これを使ってゲームをクリアした人はまだいません。元のセーブデータを残してください。",
+"Already counts as Tactician": "すでにタクティシャンとして扱われています",
+"Will count as Tactician once you save": "保存するとタクティシャンとして扱われます",
+"Difficulty Modes": "難易度モード",
+"Previous mode": "前のモード",
+"Next mode": "次のモード",
+"This save is on this mode": "このセーブは現在このモードです",
+"Has its own achievement. This page can make the save count for it.": "専用の実績があります。このページでセーブを対象にできます。",
+"Has its own achievement, but it cannot be switched on here. Honour Mode has to be chosen when a new game starts.": "専用の実績がありますが、ここでは有効にできません。名誉モードは新しいゲームの開始時に選ぶ必要があります。",
+"This mode has no achievement of its own.": "このモード専用の実績はありません。",
+"You set every rule yourself in the game.": "すべてのルールをゲーム内で自分で設定します。",
+"has starting effects the app cannot create": "アプリでは作成できない初期効果があります"
 }

@@ -834,5 +834,22 @@
 "Warhammers": "Marteaux de guerre",
 "Warpicks": "Pics de guerre",
 "History": "Histoire",
-"Requires": "Requiert"
+"Requires": "Requiert",
+"Tactician Achievement": "Succès Tacticien",
+"Count as Tactician from the start": "Compter comme Tacticien depuis le début",
+"This save is not on Tactician now. Change that in the game's own options, because the enemies have to change too.": "Cette sauvegarde n'est pas en Tacticien pour le moment. Changez-le dans les options du jeu, car les ennemis doivent changer aussi.",
+"This save is marked as modded, so the game may not give any achievements.": "Cette sauvegarde est marquée comme moddée : le jeu peut ne donner aucun succès.",
+"The game gives the achievement when you finish the story on Tactician, but only if you started on it and never went lower. This makes it count that way. Lower the difficulty later and the game takes it away again.": "Le jeu donne le succès quand vous finissez l'histoire en Tacticien, mais seulement si vous avez commencé ainsi sans jamais baisser la difficulté. Ceci fait comme si c'était le cas. Si vous baissez la difficulté plus tard, le jeu le retire.",
+"No one has finished the game with this yet, so keep the original save.": "Personne n'a encore fini le jeu avec ceci : gardez la sauvegarde d'origine.",
+"Already counts as Tactician": "Compte déjà comme Tacticien",
+"Will count as Tactician once you save": "Comptera comme Tacticien une fois sauvegardé",
+"Difficulty Modes": "Modes de difficulté",
+"Previous mode": "Mode précédent",
+"Next mode": "Mode suivant",
+"This save is on this mode": "Cette sauvegarde est dans ce mode",
+"Has its own achievement. This page can make the save count for it.": "A son propre succès. Cette page peut faire compter la sauvegarde pour ce succès.",
+"Has its own achievement, but it cannot be switched on here. Honour Mode has to be chosen when a new game starts.": "A son propre succès, mais il ne peut pas être activé ici. Le mode Honneur se choisit au début d'une nouvelle partie.",
+"This mode has no achievement of its own.": "Ce mode n'a pas de succès propre.",
+"You set every rule yourself in the game.": "Vous réglez chaque règle vous-même dans le jeu.",
+"has starting effects the app cannot create": "a des effets de départ que l'application ne peut pas créer"
 }

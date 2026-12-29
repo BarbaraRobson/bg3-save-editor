@@ -834,5 +834,22 @@
 "Warhammers": "战锤",
 "Warpicks": "战镐",
 "History": "历史",
-"Requires": "需要"
+"Requires": "需要",
+"Tactician Achievement": "战术家成就",
+"Count as Tactician from the start": "视为从一开始就是战术家难度",
+"This save is not on Tactician now. Change that in the game's own options, because the enemies have to change too.": "此存档目前不是战术家难度。敌人也需要随之改变，因此请在游戏自带的选项中更改。",
+"This save is marked as modded, so the game may not give any achievements.": "此存档被标记为使用过模组，因此游戏可能不会给予任何成就。",
+"The game gives the achievement when you finish the story on Tactician, but only if you started on it and never went lower. This makes it count that way. Lower the difficulty later and the game takes it away again.": "只有从一开始就选择战术家难度、从未降低难度并完成剧情，游戏才会给予该成就。此选项会让存档按这种情况计算。如果之后降低难度，游戏会再次取消。",
+"No one has finished the game with this yet, so keep the original save.": "还没有人用此功能通关，因此请保留原始存档。",
+"Already counts as Tactician": "已视为战术家难度",
+"Will count as Tactician once you save": "保存后将视为战术家难度",
+"Difficulty Modes": "难度模式",
+"Previous mode": "上一个模式",
+"Next mode": "下一个模式",
+"This save is on this mode": "此存档当前为该模式",
+"Has its own achievement. This page can make the save count for it.": "有专属成就。你可以在此页面让存档符合条件。",
+"Has its own achievement, but it cannot be switched on here. Honour Mode has to be chosen when a new game starts.": "有专属成就，但无法在这里开启。荣誉模式必须在开始新游戏时选择。",
+"This mode has no achievement of its own.": "此模式没有专属成就。",
+"You set every rule yourself in the game.": "所有规则由你在游戏中自行设定。",
+"has starting effects the app cannot create": "带有应用无法创建的初始效果"
 }

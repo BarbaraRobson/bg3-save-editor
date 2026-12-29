@@ -834,5 +834,22 @@
 "Warhammers": "Martillos de guerra",
 "Warpicks": "Picos de guerra",
 "History": "Historia",
-"Requires": "Requiere"
+"Requires": "Requiere",
+"Tactician Achievement": "Logro de Táctico",
+"Count as Tactician from the start": "Contar como Táctico desde el principio",
+"This save is not on Tactician now. Change that in the game's own options, because the enemies have to change too.": "Esta partida no está ahora en Táctico. Cámbialo en las opciones del propio juego, porque los enemigos también tienen que cambiar.",
+"This save is marked as modded, so the game may not give any achievements.": "Esta partida está marcada como modificada con mods, así que es posible que el juego no conceda logros.",
+"The game gives the achievement when you finish the story on Tactician, but only if you started on it and never went lower. This makes it count that way. Lower the difficulty later and the game takes it away again.": "El juego concede el logro al terminar la historia en Táctico, pero solo si empezaste así y nunca bajaste la dificultad. Esto hace que cuente de ese modo. Si bajas la dificultad más tarde, el juego lo vuelve a quitar.",
+"No one has finished the game with this yet, so keep the original save.": "Nadie ha terminado aún el juego con esto, así que conserva la partida original.",
+"Already counts as Tactician": "Ya cuenta como Táctico",
+"Will count as Tactician once you save": "Contará como Táctico cuando guardes",
+"Difficulty Modes": "Modos de dificultad",
+"Previous mode": "Modo anterior",
+"Next mode": "Modo siguiente",
+"This save is on this mode": "Esta partida está en este modo",
+"Has its own achievement. This page can make the save count for it.": "Tiene su propio logro. En esta página puedes hacer que la partida cuente para él.",
+"Has its own achievement, but it cannot be switched on here. Honour Mode has to be chosen when a new game starts.": "Tiene su propio logro, pero no se puede activar aquí. El Modo Honor hay que elegirlo al empezar una partida nueva.",
+"This mode has no achievement of its own.": "Este modo no tiene un logro propio.",
+"You set every rule yourself in the game.": "Tú decides cada regla en el juego.",
+"has starting effects the app cannot create": "tiene efectos iniciales que la aplicación no puede crear"
 }

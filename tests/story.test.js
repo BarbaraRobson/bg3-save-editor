@@ -1,0 +1,14 @@
+if(!process.env.BG3_SAVE)return require('node:test')('needs BG3_SAVE, the path to a save',{skip:true},()=>{});
+const t=require('node:test'),A=require('assert'),fs=require('fs'),os=require('os'),path=require('path'),M=require('../src/model.js'),pak=require('../src/pak.js'),S=require('../src/story.js');
+const file=process.env.BG3_SAVE,all=f=>{const p=pak.open(f);try{return new Map([...p.files.keys()].map(n=>[n,p.read(n)]))}finally{p.close()}},old=all(file),story=old.get('StorySave.bin');
+const {at,on}=S.read(story),without=on?Buffer.concat([story.subarray(0,at),Buffer.alloc(4),story.subarray(at+14)]):story;
+t('the Tactician note is added exactly as the game writes it',()=>{A.equal(S.read(without).on,false);const b=S.mark(without);A.equal(S.read(b).on,true);A.equal(b.length,without.length+10);if(on)A.ok(b.equals(story));A.ok(S.mark(b).equals(b));
+  A.ok(b.subarray(0,at).equals(without.subarray(0,at))&&b.subarray(at+14).equals(without.subarray(at+4)))});
+t('data it does not know is refused',()=>{A.throws(()=>S.read(story.subarray(0,at)));const v=Buffer.from(story);v[v.indexOf(0,1)+2]=0x0c;A.throws(()=>S.read(v),/version/)});
+t('saving changes the note and nothing else',{skip:on&&'this save already has it'},()=>{const d=fs.mkdtempSync(path.join(os.tmpdir(),'bg3')),f=path.join(d,'x.lsv');try{const s=M.open(file);A.equal(s.fields.get('story:tactician').value,false);
+  A.deepEqual(M.write(s,{'story:tactician':true},f).map(x=>[x.key,x.before,x.after]),[['story:tactician',false,true]]);const now=all(f);for(const [n,b] of old)A.ok(now.get(n).equals(n==='StorySave.bin'?S.mark(b):b),n);A.throws(()=>M.check(M.open(f),{'story:tactician':false}),/undone/)}finally{fs.rmSync(d,{recursive:true})}});
+t('a new save is an ordinary one from now, so the game shows its name; Honour Mode keeps its kind',()=>{const lsf=require('../src/lsf.js'),d=fs.mkdtempSync(path.join(os.tmpdir(),'bg3')),f=path.join(d,'x.lsv');try{const s=M.open(file),from=Math.floor(Date.now()/1000);M.write(s,{},f,'Mitt namn');const now=all(f);
+  A.equal(M.open(f).info['Save Name'],'Mitt namn');if(s.data.honour)return A.ok(now.get('meta.lsf').equals(old.get('meta.lsf')));
+  const a=lsf.parse(old.get('meta.lsf')),b=lsf.parse(now.get('meta.lsf')),meta=b.nodes.find(n=>n.name==='MetaData'&&n.a.SaveGameType),v=k=>lsf.val(b,meta.a[k]);A.equal(v('SaveGameType'),0);A.equal(v('SaveGameID'),-1);A.ok(v('SaveTime')>=from&&v('SaveTime')<=from+60);
+  A.equal(b.attrs.length,a.attrs.length);b.attrs.forEach((x,i)=>{if(!(x.node===b.nodes.indexOf(meta)||Object.values(meta.a).includes(x))||!['SaveGameType','SaveGameID','SaveTime'].includes(x.name))A.ok(b.raw(x).equals(a.raw(a.attrs[i])),x.name)});
+  for(const [n,x] of old)if(!/webp$|^meta|SaveInfo/i.test(n))A.ok(now.get(n).equals(x),n)}finally{fs.rmSync(d,{recursive:true})}});

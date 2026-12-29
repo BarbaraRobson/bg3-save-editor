@@ -834,5 +834,22 @@
 "Warhammers": "전투 망치",
 "Warpicks": "전투 곡괭이",
 "History": "역사",
-"Requires": "필요"
+"Requires": "필요",
+"Tactician Achievement": "전술가 업적",
+"Count as Tactician from the start": "처음부터 전술가였던 것으로 처리",
+"This save is not on Tactician now. Change that in the game's own options, because the enemies have to change too.": "이 세이브는 지금 전술가 난이도가 아닙니다. 적도 함께 바뀌어야 하므로 게임 옵션에서 변경하세요.",
+"This save is marked as modded, so the game may not give any achievements.": "이 세이브는 모드를 사용한 것으로 표시되어 있어 업적이 달성되지 않을 수 있습니다.",
+"The game gives the achievement when you finish the story on Tactician, but only if you started on it and never went lower. This makes it count that way. Lower the difficulty later and the game takes it away again.": "이 업적은 처음부터 전술가로 시작해 난이도를 한 번도 낮추지 않고 이야기를 끝내야 달성됩니다. 이것을 켜면 그 조건을 만족한 것으로 처리됩니다. 나중에 난이도를 낮추면 게임이 다시 취소합니다.",
+"No one has finished the game with this yet, so keep the original save.": "아직 이 기능으로 게임을 끝낸 사람이 없으니 원본 세이브를 보관하세요.",
+"Already counts as Tactician": "이미 전술가로 처리됩니다",
+"Will count as Tactician once you save": "저장하면 전술가로 처리됩니다",
+"Difficulty Modes": "난이도 모드",
+"Previous mode": "이전 모드",
+"Next mode": "다음 모드",
+"This save is on this mode": "이 저장은 현재 이 모드입니다",
+"Has its own achievement. This page can make the save count for it.": "전용 도전 과제가 있습니다. 이 페이지에서 저장이 인정되게 할 수 있습니다.",
+"Has its own achievement, but it cannot be switched on here. Honour Mode has to be chosen when a new game starts.": "전용 도전 과제가 있지만 여기서는 켤 수 없습니다. 명예 모드는 새 게임을 시작할 때 선택해야 합니다.",
+"This mode has no achievement of its own.": "이 모드에는 전용 도전 과제가 없습니다.",
+"You set every rule yourself in the game.": "모든 규칙을 게임에서 직접 정합니다.",
+"has starting effects the app cannot create": "앱이 만들 수 없는 시작 효과가 있습니다"
 }
