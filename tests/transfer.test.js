@@ -5,7 +5,7 @@ const {rotateEquipmentLinks: rotate} = require('../src/transfer.js')
 
 // A tiny LSMF with three owners, their equipment containers and three items.
 // The first item was previously held by the third owner. No game files needed.
-function fixture() {
+function fixture(missing = 0) {
   const b = Buffer.alloc(8192), types = []
   let next = 48
   function alloc(n) {
@@ -38,8 +38,10 @@ function fixture() {
   const worn = table(inv+'v0.WieldingComponent', 8, 3, 6)
   const cur = table('game.v0.OwneeCurrentComponent', 8, 3, 6)
   const hist = table('game.v2.OwneeHistoryComponent', 24, 3, 6)
-  const lists = ['Current','Original','Latest','Previous'].map((kind,i) =>
-    table('game.v'+(i===3 ? 1 : 0)+'.Is'+kind+'OwnerComponent', 16, 3, 0))
+  const lists = ['Current','Original','Latest','Previous'].map((kind,i) => {
+    const start = i===3 ? missing : 0
+    return table('game.v'+(i===3 ? 1 : 0)+'.Is'+kind+'OwnerComponent', 16, 3-start, start)
+  })
   for (let i=0; i<3; i++) {
     const key = alloc(2), ptr = alloc(8)
     b.writeUInt16LE(10, key)
@@ -55,7 +57,8 @@ function fixture() {
     for (const p of [worn+8*i, cur+8*i, hist+24*i, hist+24*i+8]) ref(p, entity(i))
     b.fill(255, hist+24*i+16, hist+24*i+24)
     lists.forEach((at,k) => {
-      const p = at+16*i
+      if (k===3 && i<missing) return
+      const p = at+16*(k===3 ? i-missing : i)
       if (k===3 && i!==2) return b.fill(255, p, p+16)
       const q = alloc(8)
       range(p, q, 8)
@@ -146,4 +149,17 @@ test('reject a stale inverse even when both wearers look right', () => {
   source.writeBigUInt64LE(source.readBigUInt64LE(z), a)
   source.writeBigUInt64LE(old, z)
   assert.throws(() => rotate(L.seal(source), cycle, 10), /inconsistent Current/)
+})
+
+for (const missing of [1,2]) test('create '+missing+' previous-owner rows and keep the map sorted', () => {
+  const {source,cycle} = fixture(missing), before = Buffer.from(source)
+  const result = rotate(source,cycle.slice(0,2),10), m = L.parse(result)
+  assert.deepEqual(source,before)
+  const prev = m.col('game.v1.IsPreviousOwnerComponent',16)
+  assert.deepEqual([...prev.keys()],[0,1,2])
+  const ids = p => m.range(p,8).map(q => result[m.ref(q)]-1)
+  assert.deepEqual([...prev.values()].map(ids),[[6],[7],[]])
+  const reverse = cycle.slice(0,2).map((x,i) => ({item:x.item,owner:cycle[1-i].owner}))
+  const back = rotate(result,reverse,10)
+  assert.equal(L.parse(back).col('game.v1.IsPreviousOwnerComponent',16).size,3)
 })

@@ -2,7 +2,7 @@
 // item eligibility and handle linked effects in Globals, spellbooks, etc.
 // Each {item, owner} uses m.ents hex IDs and describes the BEFORE state.
 // Item i goes to owner i+1 (wrapping around). Only occupied, like slots.
-const L = require('./lsmf.js')
+const L = require('./lsmf.js'), G = require('./graph.js')
 const inv = 'game.inventory.'
 const kinds = ['Current', 'Original', 'Latest', 'Previous']
 const check = (ok, why) => { if (!ok) throw Error('Equipment rotation: ' + why) }
@@ -92,12 +92,43 @@ function inspect(b, cycle, slot) {
   return {items, lists, end}
 }
 
+// The game need not allocate an inverse row until an owner gives away
+// their first item. Allocate missing rows together, then restore entity order
+// and re-resolve every offset before changing any ownership links.
+function addPreviousRows(b, missing) {
+  const name = 'game.v1.IsPreviousOwnerComponent'
+  const g = G.walk(b)
+  check(!g.unknown.size, 'cannot grow previous-owner lists on unknown schema')
+  const grow = G.grow(g)
+  for (const owner of missing)
+    grow.have(name, g.m.ents.indexOf(owner), Buffer.alloc(16,255))
+  const built = grow.build()
+  const error = G.intact(g,built.b,built,missing.length)
+  check(!error, 'previous-owner growth failed: '+error)
+  const m = L.parse(built.b), t = m.types.get(name)
+  const map = m.maps.find(x => x.name === name)
+  const pairs = [...m.col(name,16)].map(([e,p]) => [e,Buffer.from(built.b.subarray(p,p+16))])
+  check(pairs.length === t.n && t.n === map.n &&
+    t.n === g.m.types.get(name).n+missing.length, 'invalid previous-owner map')
+  pairs.sort((a,b) => a[0]-b[0]).forEach(([e,row],i) => {
+    built.b.writeUInt32LE(e,map.s+i*4)
+    row.copy(built.b,t.off+i*16)
+  })
+  return L.seal(built.b)
+}
+
 exports.rotateEquipmentLinks = (b, cycle, slot) => {
   check(Array.isArray(cycle) && cycle.length >= 2 && Number.isInteger(slot) && slot >= 0 &&
     slot <= 18, 'expected an equipped slot and at least two items')
   for (const key of ['item', 'owner'])
     check(new Set(cycle.map(x => x[key])).size === cycle.length, 'duplicate ' + key)
-  const {items, lists, end} = inspect(b, cycle, slot)
+  let state = inspect(b, cycle, slot)
+  const missing = cycle.map(x => x.owner).filter(owner => !state.lists[3].rows.has(owner))
+  if (missing.length) {
+    b = addPreviousRows(b,missing)
+    state = inspect(b, cycle, slot)
+  }
+  const {items, lists, end} = state
   const out = Buffer.from(b), expected = [], previous = lists[3], changed = new Map()
   const copy = (from, to) => b.copy(out, to, from, from+8)
   function edit(owner) {
