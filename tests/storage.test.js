@@ -198,3 +198,17 @@ test('refuse relocation with an unknown component schema', () => {
   assert.throws(() => move(b,{...plan,action:'unequip',item:ents[6],slot:1,template}),/unknown schema/)
   assert.deepEqual(b,before)
 })
+
+test('free slot is uint16 and its padding survives retrieve and store', () => {
+  const {source,plan,info} = fixture()
+  const offsets = [info,info+8,info+16]
+  for (const p of offsets) source.writeUInt16LE(0x9caa,p+2)
+  const pack = move(L.seal(source),{...plan,action:'retrieve'})
+  const chest = move(pack,{...plan,action:'store'})
+  for (const b of [pack,chest]) for (const p of offsets)
+    assert.equal(b.readUInt16LE(p+2),0x9caa)
+  assert.equal(pack.readUInt16LE(info),2)
+  assert.equal(pack.readUInt16LE(info+16),0)
+  assert.equal(chest.readUInt32LE(info),0x9caa0001)
+  assert.equal(chest.readUInt32LE(info+16),0x9caa0001)
+})

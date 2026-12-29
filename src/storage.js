@@ -75,7 +75,7 @@ function inspect(b,plan) {
         check(b.readUInt32LE(at+8) < order,'bad slot order')
         return {key:keys[i],ptr,at,item:id(at)}
       })
-      check(first(list) === b.readUInt32LE(info),'stale free slot')
+      check(first(list) === b.readUInt16LE(info),'stale free slot')
       boxes.set(name,{box,info,order,list,bagRef:q,ownerRef})
     }
   }
@@ -230,7 +230,7 @@ exports.transferStorage = (b,plan) => {
     box.list.forEach((r,i) => keys.writeUInt16LE(r.key,2*i))
     append(box.box,keys)
     append(box.box+16,Buffer.concat(box.list.map(r => b.subarray(r.ptr,r.ptr+8))))
-    out.writeUInt32LE(first(box.list),box.info)
+    out.writeUInt16LE(first(box.list),box.info)
     out.writeUInt32LE(box.order+added,box.info+4)
   }
   const value = p => b.subarray(p,p+8)
